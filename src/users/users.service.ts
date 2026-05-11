@@ -66,7 +66,7 @@ export class UsersService {
     }
     const payload = { id: user.id, email: user.email };
     const token = await this.jwt.signAsync(payload);
-    return token;
+    return { token: token };
   }
 
   async update(id: number, updateUserDto: UpdateUserDto) {

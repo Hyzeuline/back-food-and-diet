@@ -52,7 +52,7 @@ describe('UsersService (avec Prisma)', () => {
       const dto = {
         email: 'iseline@gmail.com',
         username: 'iseline',
-        password: 'Iselinevoison74.',
+        password: 'password',
       };
       const created = {
         id: 1,
@@ -81,7 +81,7 @@ describe('UsersService (avec Prisma)', () => {
     it('should connect the user if his account exist', async () => {
       const dto = {
         email: 'iseline@gmail.com',
-        password: 'Iselinevoison74.',
+        password: 'password',
       };
       const mockUser = {
         id: 1,
