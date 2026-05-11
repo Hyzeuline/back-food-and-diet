@@ -11,6 +11,7 @@ import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { UpdateUserDto } from './dto/update_user.dto';
 import { I18nService } from 'nestjs-i18n';
 import { JwtService } from '@nestjs/jwt';
+import { LoginUserDto } from './dto/login_user.dto';
 
 @Injectable()
 export class UsersService {
@@ -20,15 +21,19 @@ export class UsersService {
     private readonly jwt: JwtService,
   ) {}
   async findById(id: number) {
-    const user = await this.prisma.user.findUnique({ where: { id } });
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+    });
     if (!user) {
-      throw new NotFoundException(this.i18n.t('events.userNotfound'));
+      throw new NotFoundException(this.i18n.t('events.userNotFound'));
     }
     return user;
   }
 
   async findByEmail(email: string) {
-    const user = await this.prisma.user.findUnique({ where: { email } });
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+    });
     return user;
   }
 
@@ -52,20 +57,16 @@ export class UsersService {
     }
   }
 
-  async login(email: string, password: string) {
-    try {
-      const user = await this.findByEmail(email);
-      if (!user || !(await argon2.verify(user.hash, password))) {
-        throw new UnauthorizedException(
-          this.i18n.t('events.passworOrEmailInvalid'),
-        );
-      }
-      const payload = { id: user.id, email: user.email };
-      const token = await this.jwt.signAsync(payload);
-      return token;
-    } catch (error) {
-      throw error;
+  async login(loginUserDto: LoginUserDto) {
+    const user = await this.findByEmail(loginUserDto.email);
+    if (!user || !(await argon2.verify(user.hash, loginUserDto.password))) {
+      throw new UnauthorizedException(
+        this.i18n.t('events.passwordOrEmailInvalid'),
+      );
     }
+    const payload = { id: user.id, email: user.email };
+    const token = await this.jwt.signAsync(payload);
+    return token;
   }
 
   async update(id: number, updateUserDto: UpdateUserDto) {
