@@ -1,7 +1,8 @@
 {
   "passwordOrEmailInvalid": "Le mot de passe ou l'email est incorrect",
   "invalidEmail": "L'email n'est pas valide",
-  "userNameLength": "Le nom d'utilisateur doit comporter au moins 2 caractères",
+  "usernameLength": "Le nom d'utilisateur doit comporter au moins 2 caractères",
   "emailAlreadyExist": "Cet email est déjà utilisé",
-  "lengthPassword": "Le mot de passe doit comporter au moins 12 caractères"
+  "lengthPassword": "Le mot de passe doit comporter au moins 12 caractères",
+  "userNotFound": "Utilisateur non trouvé"
 }
