@@ -96,3 +96,12 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+
+---------------------
+lancer l'app avec Docker compose : 
+- git clone  
+- docker compose up -d
+
+arrêter l'app : 
+- docker compose down -v 

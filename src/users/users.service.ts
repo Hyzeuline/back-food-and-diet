@@ -64,7 +64,7 @@ export class UsersService {
         this.i18n.t('events.passwordOrEmailInvalid'),
       );
     }
-    const payload = { id: user.id, email: user.email };
+    const payload = { id: user.id, username: user.username, email: user.email };
     const token = await this.jwt.signAsync(payload);
     return { token: token };
   }
