@@ -1,0 +1,40 @@
+import { Injectable } from '@nestjs/common';
+import { Resend } from 'resend';
+
+@Injectable()
+export class MailService {
+  private resend = new Resend(process.env.RESEND_API_KEY);
+
+  async sendPasswordReset(email: string, token: string): Promise<void> {
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`[MailService] reset token for ${email}: ${token}`);
+      return;
+    }
+
+    const resetLink = `food-and-diet://reset-password?token=${token}`; //à modifier
+
+    const { error } = await this.resend.emails.send({
+      from: 'no-reply@foodandiet.com', //à modifier
+      to: email,
+      subject: 'Réinitialisation de votre mot de passe',
+      html: `
+        <h2>Réinitialisation du mot de passe</h2>
+        <p>Vous avez demandé à réinitialiser votre mot de passe.</p>
+        <p>Ce lien est valable <strong>15 min</strong>.</p>
+        <a href="${resetLink}" style="
+          display: inline-block;
+          padding: 12px 24px;
+          background-color: #dfca8c;
+          color: black;
+          text-decoration: none;
+          border-radius: 6px;
+          margin: 16px 0;
+        ">
+          Réinitialiser mon mot de passe
+        </a>
+        <p>Si vous n'avez pas fait cette demande, ignorez cet email.</p>
+      `,
+    });
+    if (error) throw new Error(error.message);
+  }
+}
