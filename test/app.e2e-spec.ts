@@ -1,7 +1,7 @@
 import * as dotenv from 'dotenv';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HttpStatus, INestApplication } from '@nestjs/common';
-import request from 'supertest';
+import request = require('supertest');
 
 import { I18nValidationPipe, I18nValidationExceptionFilter } from 'nestjs-i18n';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -34,6 +34,7 @@ describe('Users (e2e)', () => {
     await app.init();
 
     prisma = moduleFixture.get<PrismaService>(PrismaService);
+    await prisma.user.deleteMany();
   });
 
   afterAll(async () => {
