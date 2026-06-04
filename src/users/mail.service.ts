@@ -3,7 +3,7 @@ import { Resend } from 'resend';
 
 @Injectable()
 export class MailService {
-  private resend = new Resend(process.env.RESEND_API_KEY);
+  private resend: Resend | null = null;
 
   async sendPasswordReset(email: string, token: string): Promise<void> {
     if (process.env.NODE_ENV !== 'production') {
@@ -11,10 +11,14 @@ export class MailService {
       return;
     }
 
-    const resetLink = `food-and-diet://reset-password?token=${token}`; //à modifier
+    if (!this.resend) {
+      this.resend = new Resend(process.env.RESEND_API_KEY);
+    }
+
+    const resetLink = `food-and-diet://reset-password?token=${token}`;
 
     const { error } = await this.resend.emails.send({
-      from: 'no-reply@foodandiet.com', //à modifier
+      from: 'no-reply@foodandiet.com',
       to: email,
       subject: 'Réinitialisation de votre mot de passe',
       html: `
