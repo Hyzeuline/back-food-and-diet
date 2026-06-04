@@ -4,7 +4,8 @@ import { UsersService } from './users.service';
 import { I18nService } from 'nestjs-i18n';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { MailService } from './mail.service';
 
 describe('UsersService (avec Prisma)', () => {
   let service: UsersService;
@@ -13,10 +14,17 @@ describe('UsersService (avec Prisma)', () => {
     user: {
       create: jest.fn(),
       findUnique: jest.fn(),
-      login: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
     },
+    passwordResetToken: {
+      updateMany: jest.fn(),
+      deleteMany: jest.fn(),
+      create: jest.fn(),
+      findUnique: jest.fn(),
+      update: jest.fn(),
+    },
+    $transaction: jest.fn().mockImplementation((ops) => Promise.all(ops)),
   };
 
   const mockI18nService = {
@@ -25,6 +33,11 @@ describe('UsersService (avec Prisma)', () => {
 
   const mockJwtService = {
     signAsync: jest.fn().mockResolvedValue('fake_token'),
+    verify: jest.fn(),
+  };
+
+  const mockMailService = {
+    sendPasswordReset: jest.fn().mockResolvedValue(undefined),
   };
 
   beforeEach(async () => {
@@ -37,6 +50,7 @@ describe('UsersService (avec Prisma)', () => {
         },
         { provide: I18nService, useValue: mockI18nService },
         { provide: JwtService, useValue: mockJwtService },
+        { provide: MailService, useValue: mockMailService },
       ],
     }).compile();
 
@@ -153,6 +167,111 @@ describe('UsersService (avec Prisma)', () => {
 
       await expect(service.remove(999)).rejects.toThrow(NotFoundException);
       expect(mockPrismaService.user.delete).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('forgotPassword', () => {
+    it('should return without doing anything if user does not exist', async () => {
+      mockPrismaService.user.findUnique.mockResolvedValue(null);
+
+      await service.forgotPassword('unknown@gmail.com');
+
+      expect(mockPrismaService.$transaction).not.toHaveBeenCalled();
+      expect(mockMailService.sendPasswordReset).not.toHaveBeenCalled();
+    });
+
+    it('should invalidate existing tokens and create a new one', async () => {
+      const mockUser = {
+        id: 1,
+        email: 'iseline@gmail.com',
+        username: 'iseline',
+        hash: 'hash',
+      };
+      mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
+      mockPrismaService.passwordResetToken.updateMany.mockResolvedValue({
+        count: 1,
+      });
+      mockPrismaService.passwordResetToken.deleteMany.mockResolvedValue({
+        count: 0,
+      });
+      mockPrismaService.passwordResetToken.create.mockResolvedValue({});
+      mockJwtService.signAsync.mockResolvedValue('reset_token');
+
+      await service.forgotPassword('iseline@gmail.com');
+
+      expect(mockPrismaService.$transaction).toHaveBeenCalled();
+      expect(mockPrismaService.passwordResetToken.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          userId: mockUser.id,
+          token: 'reset_token',
+        }),
+      });
+      expect(mockMailService.sendPasswordReset).toHaveBeenCalledWith(
+        'iseline@gmail.com',
+        'reset_token',
+      );
+    });
+  });
+
+  describe('resetPassword', () => {
+    const mockResetToken = {
+      id: 1,
+      token: 'valid_token',
+      used: false,
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      userId: 1,
+    };
+
+    it('should throw BadRequestException if token does not exist', async () => {
+      mockPrismaService.passwordResetToken.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.resetPassword('invalid_token', 'NewPassword123.'),
+      ).rejects.toThrow(BadRequestException);
+      expect(mockPrismaService.user.update).not.toHaveBeenCalled();
+    });
+
+    it('should throw BadRequestException if token is already used', async () => {
+      mockPrismaService.passwordResetToken.findUnique.mockResolvedValue({
+        ...mockResetToken,
+        used: true,
+      });
+
+      await expect(
+        service.resetPassword('valid_token', 'NewPassword123.'),
+      ).rejects.toThrow(BadRequestException);
+      expect(mockPrismaService.user.update).not.toHaveBeenCalled();
+    });
+
+    it('should throw BadRequestException if token is expired', async () => {
+      mockPrismaService.passwordResetToken.findUnique.mockResolvedValue({
+        ...mockResetToken,
+        expiresAt: new Date(Date.now() - 1000),
+      });
+
+      await expect(
+        service.resetPassword('valid_token', 'NewPassword123.'),
+      ).rejects.toThrow(BadRequestException);
+      expect(mockPrismaService.user.update).not.toHaveBeenCalled();
+    });
+
+    it('should update password and mark token as used', async () => {
+      mockPrismaService.passwordResetToken.findUnique.mockResolvedValue(
+        mockResetToken,
+      );
+      mockPrismaService.user.update.mockResolvedValue({});
+      mockPrismaService.passwordResetToken.update.mockResolvedValue({});
+
+      await service.resetPassword('valid_token', 'NewPassword123.');
+
+      expect(mockPrismaService.user.update).toHaveBeenCalledWith({
+        where: { id: mockResetToken.userId },
+        data: { hash: expect.any(String) },
+      });
+      expect(mockPrismaService.passwordResetToken.update).toHaveBeenCalledWith({
+        where: { id: mockResetToken.id },
+        data: { used: true },
+      });
     });
   });
 });
