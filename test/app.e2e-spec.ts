@@ -1,6 +1,7 @@
 import * as dotenv from 'dotenv';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HttpStatus, INestApplication } from '@nestjs/common';
+import request from 'supertest';
 
 import { I18nValidationPipe, I18nValidationExceptionFilter } from 'nestjs-i18n';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -11,7 +12,6 @@ dotenv.config();
 describe('Users (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
-  const request = require('supertest');
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],

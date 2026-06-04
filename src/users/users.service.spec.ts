@@ -8,7 +8,6 @@ import { NotFoundException } from '@nestjs/common';
 
 describe('UsersService (avec Prisma)', () => {
   let service: UsersService;
-  let prisma: PrismaService;
 
   const mockPrismaService = {
     user: {
@@ -42,7 +41,6 @@ describe('UsersService (avec Prisma)', () => {
     }).compile();
 
     service = module.get<UsersService>(UsersService);
-    prisma = module.get<PrismaService>(PrismaService);
 
     jest.clearAllMocks();
   });
@@ -94,10 +92,11 @@ describe('UsersService (avec Prisma)', () => {
       mockJwtService.signAsync.mockResolvedValue('generated_token');
 
       const result = await service.login(dto);
-      expect(result).toEqual(expect.any(String));
+      expect(result).toEqual({ token: expect.any(String) });
       expect(mockJwtService.signAsync).toHaveBeenCalledWith({
         id: mockUser.id,
         email: mockUser.email,
+        username: mockUser.username,
       });
     });
   });
