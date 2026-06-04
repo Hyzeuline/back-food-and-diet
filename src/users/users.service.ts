@@ -1,5 +1,6 @@
 import * as argon2 from 'argon2';
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -12,6 +13,9 @@ import { UpdateUserDto } from './dto/update_user.dto';
 import { I18nService } from 'nestjs-i18n';
 import { JwtService } from '@nestjs/jwt';
 import { LoginUserDto } from './dto/login_user.dto';
+import { MailService } from './mail.service';
+
+const RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
 
 @Injectable()
 export class UsersService {
@@ -19,33 +23,29 @@ export class UsersService {
     private readonly prisma: PrismaService,
     private readonly i18n: I18nService,
     private readonly jwt: JwtService,
+    private readonly mailService: MailService,
   ) {}
+
   async findById(id: number) {
-    const user = await this.prisma.user.findUnique({
-      where: { id },
-    });
-    if (!user) {
-      throw new NotFoundException(this.i18n.t('events.userNotFound'));
-    }
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException(this.i18n.t('events.userNotFound'));
     return user;
   }
 
   async findByEmail(email: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { email },
-    });
-    return user;
+    return this.prisma.user.findUnique({ where: { email } });
   }
 
   async create(createUserDto: CreateUserDto) {
     try {
       const hash = await argon2.hash(createUserDto.password);
-      const data = {
-        email: createUserDto.email,
-        username: createUserDto.username,
-        hash: hash,
-      };
-      return await this.prisma.user.create({ data });
+      return await this.prisma.user.create({
+        data: {
+          email: createUserDto.email,
+          username: createUserDto.username,
+          hash,
+        },
+      });
     } catch (error) {
       if (
         error instanceof PrismaClientKnownRequestError &&
@@ -64,9 +64,12 @@ export class UsersService {
         this.i18n.t('events.passwordOrEmailInvalid'),
       );
     }
-    const payload = { id: user.id, username: user.username, email: user.email };
-    const token = await this.jwt.signAsync(payload);
-    return { token: token };
+    const token = await this.jwt.signAsync({
+      id: user.id,
+      username: user.username,
+      email: user.email,
+    });
+    return { token };
   }
 
   async update(id: number, updateUserDto: UpdateUserDto) {
@@ -77,5 +80,54 @@ export class UsersService {
   async remove(id: number) {
     await this.findById(id);
     return this.prisma.user.delete({ where: { id } });
+  }
+
+  async forgotPassword(email: string): Promise<void> {
+    const user = await this.findByEmail(email);
+    if (!user) return;
+
+    await this.prisma.$transaction([
+      this.prisma.passwordResetToken.updateMany({
+        where: { userId: user.id, used: false },
+        data: { used: true },
+      }),
+      this.prisma.passwordResetToken.deleteMany({
+        where: {
+          userId: user.id,
+          OR: [{ used: true }, { expiresAt: { lt: new Date() } }],
+        },
+      }),
+    ]);
+
+    const token = await this.jwt.signAsync({ userId: user.id });
+    const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+
+    await this.prisma.passwordResetToken.create({
+      data: { token, userId: user.id, expiresAt },
+    });
+
+    await this.mailService.sendPasswordReset(email, token);
+  }
+
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    const resetToken = await this.prisma.passwordResetToken.findUnique({
+      where: { token },
+    });
+
+    if (!resetToken || resetToken.used || resetToken.expiresAt < new Date()) {
+      throw new BadRequestException(this.i18n.t('events.invalidToken'));
+    }
+
+    const hash = await argon2.hash(newPassword);
+
+    await this.prisma.user.update({
+      where: { id: resetToken.userId },
+      data: { hash },
+    });
+
+    await this.prisma.passwordResetToken.update({
+      where: { id: resetToken.id },
+      data: { used: true },
+    });
   }
 }

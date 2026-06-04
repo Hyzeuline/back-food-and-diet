@@ -180,4 +180,108 @@ describe('Users (e2e)', () => {
         .expect(404);
     });
   });
+
+  describe('POST /users/forgot-password', () => {
+    beforeAll(async () => {
+      await prisma.user.deleteMany();
+      await request(app.getHttpServer()).post('/users/signup').send({
+        email: 'iseline@gmail.com',
+        username: 'iseline',
+        password: 'Iselinevoison74.',
+      });
+    });
+
+    it('should return 204 for an existing email', () => {
+      return request(app.getHttpServer())
+        .post('/users/forgot-password')
+        .send({ email: 'iseline@gmail.com' })
+        .expect(204);
+    });
+
+    it('should return 204 even if email does not exist', () => {
+      return request(app.getHttpServer())
+        .post('/users/forgot-password')
+        .send({ email: 'unknown@gmail.com' })
+        .expect(204);
+    });
+
+    it('should return 400 if email format is invalid', () => {
+      return request(app.getHttpServer())
+        .post('/users/forgot-password')
+        .send({ email: 'not-an-email' })
+        .expect(400);
+    });
+  });
+
+  describe('POST /users/reset-password', () => {
+    let resetToken: string;
+
+    beforeEach(async () => {
+      await prisma.user.deleteMany();
+      await request(app.getHttpServer()).post('/users/signup').send({
+        email: 'iseline@gmail.com',
+        username: 'iseline',
+        password: 'Iselinevoison74.',
+      });
+      await request(app.getHttpServer())
+        .post('/users/forgot-password')
+        .send({ email: 'iseline@gmail.com' });
+
+      const tokenRecord = await prisma.passwordResetToken.findFirst({
+        where: { user: { email: 'iseline@gmail.com' }, used: false },
+        orderBy: { createdAt: 'desc' },
+      });
+      resetToken = tokenRecord.token;
+    });
+
+    it('should return 204 and allow login with new password', async () => {
+      await request(app.getHttpServer())
+        .post('/users/reset-password')
+        .send({ token: resetToken, newPassword: 'NewPassword123.' })
+        .expect(204);
+
+      return request(app.getHttpServer())
+        .post('/users/login')
+        .send({ email: 'iseline@gmail.com', password: 'NewPassword123.' })
+        .expect(201);
+    });
+
+    it('should return 401 with old password after reset', async () => {
+      await request(app.getHttpServer())
+        .post('/users/reset-password')
+        .send({ token: resetToken, newPassword: 'NewPassword123.' })
+        .expect(204);
+
+      return request(app.getHttpServer())
+        .post('/users/login')
+        .send({ email: 'iseline@gmail.com', password: 'Iselinevoison74.' })
+        .expect(401);
+    });
+
+    it('should return 400 if token is invalid', () => {
+      return request(app.getHttpServer())
+        .post('/users/reset-password')
+        .send({ token: 'invalid-token', newPassword: 'NewPassword123.' })
+        .expect(400);
+    });
+
+    it('should return 400 if token is already used', async () => {
+      await request(app.getHttpServer())
+        .post('/users/reset-password')
+        .send({ token: resetToken, newPassword: 'NewPassword123.' })
+        .expect(204);
+
+      return request(app.getHttpServer())
+        .post('/users/reset-password')
+        .send({ token: resetToken, newPassword: 'AnotherPass123.' })
+        .expect(400);
+    });
+
+    it('should return 400 if new password is too short', () => {
+      return request(app.getHttpServer())
+        .post('/users/reset-password')
+        .send({ token: resetToken, newPassword: 'short' })
+        .expect(400);
+    });
+  });
 });

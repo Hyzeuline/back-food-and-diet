@@ -6,10 +6,13 @@ services:
     environment:
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/food_and_diet
       - JWT_SECRET=${JWT_SECRET}
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      - NODE_ENV=${NODE_ENV:-development}
     volumes:
       - .:/app
       - /app/node_modules
       - /app/generated
+      - /app/dist
     command: pnpm start:dev
     depends_on:
       db:
