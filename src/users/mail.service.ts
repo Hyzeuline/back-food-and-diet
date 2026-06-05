@@ -15,7 +15,7 @@ export class MailService {
       this.resend = new Resend(process.env.RESEND_API_KEY);
     }
 
-    const resetLink = `food-and-diet://reset-password?token=${token}`;
+    const resetLink = `food-and-diet://auth/reset-password?token=${token}`;
 
     const { error } = await this.resend.emails.send({
       from: 'no-reply@foodandiet.com',
