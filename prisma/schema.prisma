@@ -8,6 +8,65 @@ datasource db {
   provider = "postgresql"
 }
 
+enum MealType {
+  breakfast
+  main_meal  
+}
+
+enum Category {
+  starter
+  maindish
+  garniture
+  dessert
+  breakfast  
+}
+
+
+enum Season {
+  spring_summer
+  autumn_winter
+  all_year
+}
+
+enum Diet {
+  vegetarian
+  omnivore
+}
+
+enum FoodCategory {
+  vegetable 
+  protein 
+  fruit
+  pastry 
+  dairy_product
+  carb
+}
+
+enum ProteinType {
+  meat
+  fish
+  egg
+  legume  
+}
+
+enum Allergies {
+  gluten
+  nuts
+  crustacean
+  lupine
+  egg
+  soya
+  milk
+  mustard
+  fish
+  celery
+  sulphites
+  sesame
+  mollusc
+  peanut
+}
+
+
 model User {
   id Int @id @default(autoincrement())
   username String 
@@ -26,4 +85,19 @@ model PasswordResetToken {
   createdAt DateTime @default(now())
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Dish {
+id Int @id @default(autoincrement())
+titleFr String @unique
+titleEn String @unique
+mealType MealType
+category Category
+foodCategory FoodCategory[]
+proteinType ProteinType?
+diet Diet
+season Season
+allergies Allergies[]
+imageUrl String? 
+recipeId Int?
 }
