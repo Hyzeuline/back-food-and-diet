@@ -880,7 +880,8 @@ export const dishes: Prisma.DishCreateManyInput[] = [
     proteinType: ProteinType.fish,
     season: Season.all_year,
     diet: Diet.omnivore,
-    imageUrl: null,
+    imageUrl:
+      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1781959465/colin_aneth_ea4pof.png',
     allergies: [Allergies.fish],
     recipeId: null,
   },
@@ -1189,7 +1190,8 @@ export const dishes: Prisma.DishCreateManyInput[] = [
     foodCategory: [FoodCategory.carb, FoodCategory.dairy_product],
     season: Season.all_year,
     diet: Diet.vegetarian,
-    imageUrl: null,
+    imageUrl:
+      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1781958426/lasagnes_vegetarienne_dbzcnm.png',
     allergies: [Allergies.gluten, Allergies.milk],
     recipeId: null,
   },
@@ -1202,12 +1204,13 @@ export const dishes: Prisma.DishCreateManyInput[] = [
     proteinType: ProteinType.meat,
     season: Season.spring_summer,
     diet: Diet.omnivore,
-    imageUrl: null,
+    imageUrl:
+      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1781959549/courgette_farcie_yacvdj.png',
     allergies: [],
     recipeId: null,
   },
   {
-    titleFr: 'Butternut farcie aux lentilles',
+    titleFr: 'Butternut farcie aux lentilles et quinoa',
     titleEn: 'Lentil-stuffed butternut squash',
     mealType: MealType.main_meal,
     category: Category.maindish,
@@ -1215,7 +1218,8 @@ export const dishes: Prisma.DishCreateManyInput[] = [
     proteinType: ProteinType.legume,
     season: Season.autumn_winter,
     diet: Diet.vegetarian,
-    imageUrl: null,
+    imageUrl:
+      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1781959700/butternut_farcie_lentilles_gbkwke.png',
     allergies: [],
     recipeId: null,
   },
@@ -1228,7 +1232,8 @@ export const dishes: Prisma.DishCreateManyInput[] = [
     proteinType: ProteinType.legume,
     season: Season.all_year,
     diet: Diet.vegetarian,
-    imageUrl: null,
+    imageUrl:
+      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1781959804/spaghettis_bolognaises_lentilles_ix3vyv.png',
     allergies: [Allergies.gluten],
     recipeId: null,
   },
@@ -1241,7 +1246,8 @@ export const dishes: Prisma.DishCreateManyInput[] = [
     proteinType: ProteinType.egg,
     season: Season.all_year,
     diet: Diet.vegetarian,
-    imageUrl: null,
+    imageUrl:
+      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1781959938/quiche_brocolis_roquefort_sjiflj.png',
     allergies: [Allergies.gluten, Allergies.milk, Allergies.egg],
     recipeId: null,
   },
@@ -1253,7 +1259,8 @@ export const dishes: Prisma.DishCreateManyInput[] = [
     foodCategory: [FoodCategory.carb, FoodCategory.vegetable],
     season: Season.spring_summer,
     diet: Diet.vegetarian,
-    imageUrl: null,
+    imageUrl:
+      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1781959984/tarte_tomate_rnvdti.png',
     allergies: [Allergies.gluten, Allergies.mustard, Allergies.milk],
     recipeId: null,
   },
@@ -1265,12 +1272,13 @@ export const dishes: Prisma.DishCreateManyInput[] = [
     foodCategory: [FoodCategory.carb, FoodCategory.dairy_product],
     season: Season.all_year,
     diet: Diet.vegetarian,
-    imageUrl: null,
+    imageUrl:
+      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1781960096/tarte_tatin_oignons_zojqvy.png',
     allergies: [Allergies.gluten, Allergies.milk],
     recipeId: null,
   },
   {
-    titleFr: 'Pâtes aux crevettes, poivron et lait de coco',
+    titleFr: 'Tagliatelles aux crevettes, poivron et lait de coco',
     titleEn: 'Pasta with shrimp, pepper and coconut milk',
     mealType: MealType.main_meal,
     category: Category.maindish,
@@ -1278,7 +1286,8 @@ export const dishes: Prisma.DishCreateManyInput[] = [
     proteinType: ProteinType.fish,
     season: Season.all_year,
     diet: Diet.omnivore,
-    imageUrl: null,
+    imageUrl:
+      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1781960203/tagliatelles_crevettes_f30vqr.png',
     allergies: [Allergies.gluten, Allergies.crustacean],
     recipeId: null,
   },
@@ -1290,7 +1299,8 @@ export const dishes: Prisma.DishCreateManyInput[] = [
     foodCategory: [FoodCategory.carb, FoodCategory.vegetable],
     season: Season.all_year,
     diet: Diet.vegetarian,
-    imageUrl: null,
+    imageUrl:
+      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1781960264/couscous_vegetarien_n0qsxd.png',
     allergies: [Allergies.gluten],
     recipeId: null,
   },
@@ -1303,7 +1313,8 @@ export const dishes: Prisma.DishCreateManyInput[] = [
     proteinType: ProteinType.meat,
     season: Season.all_year,
     diet: Diet.omnivore,
-    imageUrl: null,
+    imageUrl:
+      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1781960466/couscous_mkk5dj.png',
     allergies: [Allergies.gluten],
     recipeId: null,
   },
@@ -1316,7 +1327,8 @@ export const dishes: Prisma.DishCreateManyInput[] = [
     proteinType: ProteinType.fish,
     season: Season.spring_summer,
     diet: Diet.omnivore,
-    imageUrl: null,
+    imageUrl:
+      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1781960730/salade_nic%CC%A7oise_xn3zub.png',
     allergies: [Allergies.fish, Allergies.egg],
     recipeId: null,
   },
@@ -1328,7 +1340,8 @@ export const dishes: Prisma.DishCreateManyInput[] = [
     foodCategory: [FoodCategory.carb, FoodCategory.vegetable],
     season: Season.spring_summer,
     diet: Diet.vegetarian,
-    imageUrl: null,
+    imageUrl:
+      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1781960728/crumble_tomate_qcisxc.png',
     allergies: [Allergies.gluten, Allergies.milk],
     recipeId: null,
   },
@@ -1341,7 +1354,8 @@ export const dishes: Prisma.DishCreateManyInput[] = [
     proteinType: ProteinType.meat,
     season: Season.all_year,
     diet: Diet.omnivore,
-    imageUrl: null,
+    imageUrl:
+      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1781960729/boulette_tomate_ktovwd.png',
     allergies: [],
     recipeId: null,
   },
