@@ -1,12 +1,17 @@
 {
-  "passwordOrEmailInvalid": "Le mot de passe ou l'email est incorrect",
-  "invalidEmail": "L'email n'est pas valide",
-  "usernameLength": "Le nom d'utilisateur doit comporter au moins 2 caractères",
-  "emailAlreadyExist": "Cet email est déjà utilisé",
-  "lengthPassword": "Le mot de passe doit comporter au moins 12 caractères",
-  "userNotFound": "Utilisateur non trouvé",
-  "resetPasswordEmailSent": "Un email de réinitialisation de mot de passe a été envoyé",
-  "passwordResetSuccess": "Mot de passe réinitialisé avec succès",
-  "resetPasswordTitle": "Réinitialisation du mot de passe",
-  "invalidToken": "Token invalide ou expiré."
+  "user": {
+    "passwordOrEmailInvalid": "Le mot de passe ou l'email est incorrect",
+    "invalidEmail": "L'email n'est pas valide",
+    "usernameLength": "Le nom d'utilisateur doit comporter au moins 2 caractères",
+    "emailAlreadyExist": "Cet email est déjà utilisé",
+    "lengthPassword": "Le mot de passe doit comporter au moins 12 caractères",
+    "userNotFound": "Utilisateur non trouvé",
+    "resetPasswordEmailSent": "Un email de réinitialisation de mot de passe a été envoyé",
+    "passwordResetSuccess": "Mot de passe réinitialisé avec succès",
+    "resetPasswordTitle": "Réinitialisation du mot de passe",
+    "invalidToken": "Token invalide ou expiré."
+  },
+  "menu": {
+    "menuGenerationError": "Erreur lors de la génération du menu"
+  }
 }
