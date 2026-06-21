@@ -12,6 +12,6 @@
     "invalidToken": "Invalid or expired token."
   },
   "menu": {
-    "menuGenerationError": "Unable to generate a complete menu with the current dish pool"
+    "menuGenerationError": "Menu generation failed for user ${userId} after 3 attempts"
   }
 }

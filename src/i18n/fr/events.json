@@ -12,6 +12,6 @@
     "invalidToken": "Token invalide ou expiré."
   },
   "menu": {
-    "menuGenerationError": "Erreur lors de la génération du menu"
+    "menuGenerationError": "La génération du menu a échoué pour l'utilisateur ${userId} après 3 tentatives"
   }
 }
