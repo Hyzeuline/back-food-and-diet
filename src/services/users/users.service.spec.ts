@@ -1,10 +1,11 @@
 import { Test } from '@nestjs/testing';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { UsersService } from './users.service';
 import { I18nService } from 'nestjs-i18n';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { Diet } from 'generated/prisma/client';
 import { MailService } from './mail.service';
 
 describe('UsersService (avec Prisma)', () => {
@@ -84,7 +85,10 @@ describe('UsersService (avec Prisma)', () => {
           email: dto.email,
           username: dto.username,
           hash: expect.any(String),
+          diet: Diet.omnivore,
+          allergies: [],
         },
+        select: { id: true, email: true, username: true },
       });
     });
   });
@@ -140,6 +144,7 @@ describe('UsersService (avec Prisma)', () => {
       expect(mockPrismaService.user.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: dto,
+        select: { id: true, username: true, email: true },
       });
     });
   });

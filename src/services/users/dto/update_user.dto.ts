@@ -7,6 +7,6 @@ export class UpdateUserDto {
   @MinLength(2)
   username?: string;
   @IsOptional()
-  @IsEmail({}, { message: i18nValidationMessage('events.invalidEmail') })
+  @IsEmail({}, { message: i18nValidationMessage('events.user.invalidEmail') })
   email?: string;
 }

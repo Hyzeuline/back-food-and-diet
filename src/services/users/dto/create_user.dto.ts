@@ -2,15 +2,19 @@ import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
 import { i18nValidationMessage } from 'nestjs-i18n';
 
 export class CreateUserDto {
-  @IsEmail({}, { message: i18nValidationMessage('events.invalidEmail') })
+  @IsEmail({}, { message: i18nValidationMessage('events.user.invalidEmail') })
   @IsNotEmpty()
   email: string;
   @IsString()
   @IsNotEmpty()
-  @MinLength(2, { message: i18nValidationMessage('events.usernameLength') })
+  @MinLength(2, {
+    message: i18nValidationMessage('events.user.usernameLength'),
+  })
   username: string;
   @IsString()
   @IsNotEmpty()
-  @MinLength(12, { message: i18nValidationMessage('events.lengthPassword') })
+  @MinLength(12, {
+    message: i18nValidationMessage('events.user.lengthPassword'),
+  })
   password: string;
 }

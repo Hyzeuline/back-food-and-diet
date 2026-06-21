@@ -10,10 +10,12 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateUserDto } from './dto/create_user.dto';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { UpdateUserDto } from './dto/update_user.dto';
+import { Diet } from 'generated/prisma/client';
 import { I18nService } from 'nestjs-i18n';
 import { JwtService } from '@nestjs/jwt';
 import { LoginUserDto } from './dto/login_user.dto';
 import { MailService } from './mail.service';
+import { UpdateDietAllergiesDto } from './dto/update_diet_allergies.dto';
 
 const RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
 
@@ -28,7 +30,8 @@ export class UsersService {
 
   async findById(id: number) {
     const user = await this.prisma.user.findUnique({ where: { id } });
-    if (!user) throw new NotFoundException(this.i18n.t('events.userNotFound'));
+    if (!user)
+      throw new NotFoundException(this.i18n.t('events.user.userNotFound'));
     return user;
   }
 
@@ -44,14 +47,19 @@ export class UsersService {
           email: createUserDto.email,
           username: createUserDto.username,
           hash,
+          diet: Diet.omnivore,
+          allergies: [],
         },
+        select: { id: true, email: true, username: true },
       });
     } catch (error) {
       if (
         error instanceof PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
-        throw new ConflictException(this.i18n.t('events.emailAlreadyExist'));
+        throw new ConflictException(
+          this.i18n.t('events.user.emailAlreadyExist'),
+        );
       }
       throw error;
     }
@@ -61,7 +69,7 @@ export class UsersService {
     const user = await this.findByEmail(loginUserDto.email);
     if (!user || !(await argon2.verify(user.hash, loginUserDto.password))) {
       throw new UnauthorizedException(
-        this.i18n.t('events.passwordOrEmailInvalid'),
+        this.i18n.t('events.user.passwordOrEmailInvalid'),
       );
     }
     const token = await this.jwt.signAsync({
@@ -74,7 +82,23 @@ export class UsersService {
 
   async update(id: number, updateUserDto: UpdateUserDto) {
     await this.findById(id);
-    return this.prisma.user.update({ where: { id }, data: updateUserDto });
+    return this.prisma.user.update({
+      where: { id },
+      data: updateUserDto,
+      select: { id: true, username: true, email: true },
+    });
+  }
+
+  async updateDietAllergies(
+    id: number,
+    updateDietAllergiesDto: UpdateDietAllergiesDto,
+  ) {
+    await this.findById(id);
+    return this.prisma.user.update({
+      where: { id },
+      data: updateDietAllergiesDto,
+      select: { id: true, diet: true, allergies: true },
+    });
   }
 
   async remove(id: number) {
@@ -115,7 +139,7 @@ export class UsersService {
     });
 
     if (!resetToken || resetToken.used || resetToken.expiresAt < new Date()) {
-      throw new BadRequestException(this.i18n.t('events.invalidToken'));
+      throw new BadRequestException(this.i18n.t('events.user.invalidToken'));
     }
 
     const hash = await argon2.hash(newPassword);

@@ -1,12 +1,17 @@
 {
-  "passwordOrEmailInvalid": "Password or email is incorrect",
-  "invalidEmail": "Email is not valid",
-  "usernameLength": "Username must be at least 2 characters long",
-  "emailAlreadyExist": "This email is already used",
-  "lengthPassword": "Password must be at least 12 characters long",
-  "userNotFound": "User not found",
-  "resetPasswordEmailSent": "A password reset email has been sent",
-  "passwordResetSuccess": "Password reset successfully",
-  "resetPasswordTitle": "Password Reset",
-  "invalidToken": "Invalid or expired token."
+  "user": {
+    "passwordOrEmailInvalid": "Password or email is incorrect",
+    "invalidEmail": "Email is not valid",
+    "usernameLength": "Username must be at least 2 characters long",
+    "emailAlreadyExist": "This email is already used",
+    "lengthPassword": "Password must be at least 12 characters long",
+    "userNotFound": "User not found",
+    "resetPasswordEmailSent": "A password reset email has been sent",
+    "passwordResetSuccess": "Password reset successfully",
+    "resetPasswordTitle": "Password Reset",
+    "invalidToken": "Invalid or expired token."
+  },
+  "menu": {
+    "menuGenerationError": "Menu generation failed for user ${userId} after 3 attempts"
+  }
 }
