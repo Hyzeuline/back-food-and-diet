@@ -1,5 +1,8 @@
 import { Test } from '@nestjs/testing';
-import { InternalServerErrorException } from '@nestjs/common';
+import {
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { Allergies, Diet, Season } from 'generated/prisma/client';
 import { I18nService } from 'nestjs-i18n';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -8,7 +11,7 @@ import * as MenuUtils from './utils/menus.utils';
 import { MenusService } from './menus.service';
 
 jest.mock('./menus.builder');
-jest.mock('./menus.utils');
+jest.mock('./utils/menus.utils');
 
 const mockMenu = Array.from({ length: 7 }, (_, i) => ({
   day: i,
@@ -56,6 +59,7 @@ describe('MenusService', () => {
     (MenuUtils.getCurrentSeason as jest.Mock).mockReturnValue(
       Season.spring_summer,
     );
+    (MenuUtils.toMenuDto as jest.Mock).mockReturnValue(mockMenu);
     (MenuBuilder.tryBuildMenu as jest.Mock).mockReturnValue(mockMenu);
   });
 
@@ -64,7 +68,7 @@ describe('MenusService', () => {
       mockPrismaService.user.findUnique.mockResolvedValue(null);
 
       await expect(service.generateMenu(999)).rejects.toThrow(
-        InternalServerErrorException,
+        NotFoundException,
       );
       expect(mockPrismaService.dish.findMany).not.toHaveBeenCalled();
     });
