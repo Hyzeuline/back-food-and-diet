@@ -167,7 +167,7 @@ export const tryBuildMenu = (pools: Pools) => {
   const menu: DayMenu[] = [];
 
   for (let day = 0; day < 7; day++) {
-    // Petit-déjeuner
+    // Breakfast
     const meal = pickRandom(available(breakfastPool));
     if (!meal) return null;
     usedTitles.add(meal.titleFr);

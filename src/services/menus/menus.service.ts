@@ -8,7 +8,7 @@ import { I18nService } from 'nestjs-i18n';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { tryBuildMenu } from './menus.builder';
 import { DayResponseDto } from './dto/menu.response.dto';
-import { getCurrentSeason, toMenuDto } from './utils/menus.utils';
+import { clearKeywordsCache, getCurrentSeason, toMenuDto } from './utils/menus.utils';
 import { Pools } from './types/menus.types';
 
 class MenuGenerationError extends InternalServerErrorException {
@@ -78,9 +78,13 @@ export class MenusService {
 
     for (let attempt = 0; attempt < maxRetries; attempt++) {
       const menu = tryBuildMenu(pools);
-      if (menu) return toMenuDto(menu);
+      if (menu) {
+        clearKeywordsCache();
+        return toMenuDto(menu);
+      }
     }
 
+    clearKeywordsCache();
     throw new MenuGenerationError(
       this.i18n.t('events.menu.menuGenerationError'),
       userId,

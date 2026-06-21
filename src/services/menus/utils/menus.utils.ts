@@ -27,6 +27,10 @@ export function getCurrentSeason(): Season {
 
 const keywordsCache = new Map<string, Set<string>>();
 
+export function clearKeywordsCache(): void {
+  keywordsCache.clear();
+}
+
 export function getKeywords(title: string): Set<string> {
   const cached = keywordsCache.get(title);
   if (cached) return cached;
