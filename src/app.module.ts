@@ -7,10 +7,12 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { LoggerMiddleware } from './middlewares/logger.middleware';
 import { AppController } from './app.controller';
 import { UsersModule } from './services/users/users.module';
+import { MenusModule } from './services/menus/menus.module';
 
 @Module({
   imports: [
     UsersModule,
+    MenusModule,
     PrismaModule,
     ConfigModule.forRoot(),
     JwtModule.registerAsync({
@@ -24,7 +26,7 @@ import { UsersModule } from './services/users/users.module';
     I18nModule.forRoot({
       fallbackLanguage: 'fr',
       loaderOptions: {
-        path: path.join(__dirname, '/i18n/'),
+        path: path.join(process.cwd(), '/src/i18n/'),
         watch: true,
       },
       resolvers: [
