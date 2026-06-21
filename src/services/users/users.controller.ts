@@ -12,6 +12,7 @@ import {
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create_user.dto';
 import { UpdateUserDto } from './dto/update_user.dto';
+import { UpdateDietAllergiesDto } from './dto/update_diet_allergies.dto';
 import { JwtGuard } from 'src/guards/jwt.guard';
 import { LoginUserDto } from './dto/login_user.dto';
 import { ForgotPasswordDto } from './dto/forgot_password.dto';
@@ -28,29 +29,44 @@ export class UsersController {
   }
 
   @Post('login')
+  @HttpCode(201)
   login(@Body() loginUserDto: LoginUserDto) {
     return this.usersService.login(loginUserDto);
   }
 
   @Post('forgot-password')
   @HttpCode(204)
-  forgotPassword(@Body() dto: ForgotPasswordDto) {
-    return this.usersService.forgotPassword(dto.email);
+  forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
+    return this.usersService.forgotPassword(forgotPasswordDto.email);
   }
 
   @Post('reset-password')
   @HttpCode(204)
-  resetPassword(@Body() dto: ResetPasswordDto) {
-    return this.usersService.resetPassword(dto.token, dto.newPassword);
+  resetPassword(@Body() ResetPasswordDto: ResetPasswordDto) {
+    return this.usersService.resetPassword(
+      ResetPasswordDto.token,
+      ResetPasswordDto.newPassword,
+    );
   }
 
   @Put(':id')
   @UseGuards(JwtGuard)
+  @HttpCode(200)
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateUserDto: UpdateUserDto,
   ) {
     return this.usersService.update(id, updateUserDto);
+  }
+
+  @Put(':id/diet-allergies')
+  @UseGuards(JwtGuard)
+  @HttpCode(200)
+  updateDietAllergies(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateDietAllergiesdto: UpdateDietAllergiesDto,
+  ) {
+    return this.usersService.updateDietAllergies(id, updateDietAllergiesdto);
   }
 
   @Delete(':id')

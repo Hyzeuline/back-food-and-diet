@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { UsersService } from './users.service';
 import { I18nService } from 'nestjs-i18n';
 import { JwtService } from '@nestjs/jwt';
