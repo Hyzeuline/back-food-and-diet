@@ -11,6 +11,7 @@ const adapter = new PrismaPg({
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
+  await prisma.dish.deleteMany();
   await prisma.dish.createMany({ data: dishes });
   console.log(`✅ ${dishes.length} dishes added`);
 }
