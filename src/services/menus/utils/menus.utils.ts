@@ -1,4 +1,4 @@
-import { Dish, FoodCategory, Season } from 'generated/prisma/client';
+import { Dish, Season } from 'generated/prisma/client';
 import { DayResponseDto, DishResponseDto } from '../dto/menu.response.dto';
 import { DayMenu, MealSlot } from '../types/menus.types';
 

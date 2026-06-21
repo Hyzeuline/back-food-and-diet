@@ -10,7 +10,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateUserDto } from './dto/create_user.dto';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { UpdateUserDto } from './dto/update_user.dto';
-import { Allergies, Diet } from 'generated/prisma/client';
+import { Diet } from 'generated/prisma/client';
 import { I18nService } from 'nestjs-i18n';
 import { JwtService } from '@nestjs/jwt';
 import { LoginUserDto } from './dto/login_user.dto';

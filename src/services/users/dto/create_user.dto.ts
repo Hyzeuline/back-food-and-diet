@@ -7,10 +7,14 @@ export class CreateUserDto {
   email: string;
   @IsString()
   @IsNotEmpty()
-  @MinLength(2, { message: i18nValidationMessage('events.user.usernameLength') })
+  @MinLength(2, {
+    message: i18nValidationMessage('events.user.usernameLength'),
+  })
   username: string;
   @IsString()
   @IsNotEmpty()
-  @MinLength(12, { message: i18nValidationMessage('events.user.lengthPassword') })
+  @MinLength(12, {
+    message: i18nValidationMessage('events.user.lengthPassword'),
+  })
   password: string;
 }
