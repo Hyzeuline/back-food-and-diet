@@ -149,6 +149,58 @@ describe('UsersService (avec Prisma)', () => {
     });
   });
 
+  describe('getDietAllergies', () => {
+    it('should return diet and allergies of the user', async () => {
+      const mockResult = { diet: Diet.omnivore, allergies: [] };
+      mockPrismaService.user.findUnique.mockResolvedValue(mockResult);
+
+      const result = await service.getDietAllergies(1);
+
+      expect(result).toEqual(mockResult);
+      expect(mockPrismaService.user.findUnique).toHaveBeenCalledWith({
+        where: { id: 1 },
+        select: { diet: true, allergies: true },
+      });
+    });
+
+    it('should throw NotFoundException if user does not exist', async () => {
+      mockPrismaService.user.findUnique.mockResolvedValue(null);
+
+      await expect(service.getDietAllergies(999)).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('updateDietAllergies', () => {
+    it('should update and return diet and allergies of the user', async () => {
+      const mockUser = { id: 1, email: 'iseline@gmail.com', hash: 'hash', username: 'iseline' };
+      const dto = { diet: Diet.vegetarian, allergies: [] };
+      const mockResult = { id: 1, ...dto };
+
+      mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
+      mockPrismaService.user.update.mockResolvedValue(mockResult);
+
+      const result = await service.updateDietAllergies(1, dto);
+
+      expect(result).toEqual(mockResult);
+      expect(mockPrismaService.user.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: dto,
+        select: { id: true, diet: true, allergies: true },
+      });
+    });
+
+    it('should throw NotFoundException if user does not exist', async () => {
+      mockPrismaService.user.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.updateDietAllergies(999, { diet: Diet.vegetarian, allergies: [] }),
+      ).rejects.toThrow(NotFoundException);
+      expect(mockPrismaService.user.update).not.toHaveBeenCalled();
+    });
+  });
+
   describe('remove', () => {
     it('should delete a user', async () => {
       const mockUser = {
