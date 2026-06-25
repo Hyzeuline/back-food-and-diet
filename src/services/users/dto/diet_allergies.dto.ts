@@ -10,3 +10,13 @@ export class UpdateDietAllergiesDto {
   @IsEnum(Allergies, { each: true })
   allergies: Allergies[];
 }
+
+export class GetDietAllergiesDto {
+  @IsEnum(Diet)
+  @IsNotEmpty()
+  diet: Diet;
+
+  @IsArray()
+  @IsEnum(Allergies, { each: true })
+  allergies: Allergies[];
+}

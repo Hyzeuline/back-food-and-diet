@@ -15,7 +15,10 @@ import { I18nService } from 'nestjs-i18n';
 import { JwtService } from '@nestjs/jwt';
 import { LoginUserDto } from './dto/login_user.dto';
 import { MailService } from './mail.service';
-import { UpdateDietAllergiesDto } from './dto/update_diet_allergies.dto';
+import {
+  UpdateDietAllergiesDto,
+  GetDietAllergiesDto,
+} from './dto/diet_allergies.dto';
 
 const RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
 
@@ -87,6 +90,16 @@ export class UsersService {
       data: updateUserDto,
       select: { id: true, username: true, email: true },
     });
+  }
+
+  async getDietAllergies(id: number): Promise<GetDietAllergiesDto> {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: { diet: true, allergies: true },
+    });
+    if (!user)
+      throw new NotFoundException(this.i18n.t('events.user.userNotFound'));
+    return user;
   }
 
   async updateDietAllergies(
