@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpCode,
   Param,
   ParseIntPipe,
@@ -12,7 +13,10 @@ import {
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create_user.dto';
 import { UpdateUserDto } from './dto/update_user.dto';
-import { UpdateDietAllergiesDto } from './dto/update_diet_allergies.dto';
+import {
+  UpdateDietAllergiesDto,
+  GetDietAllergiesDto,
+} from './dto/diet_allergies.dto';
 import { JwtGuard } from 'src/guards/jwt.guard';
 import { LoginUserDto } from './dto/login_user.dto';
 import { ForgotPasswordDto } from './dto/forgot_password.dto';
@@ -57,6 +61,15 @@ export class UsersController {
     @Body() updateUserDto: UpdateUserDto,
   ) {
     return this.usersService.update(id, updateUserDto);
+  }
+
+  @Get(':id/diet-allergies')
+  @UseGuards(JwtGuard)
+  @HttpCode(200)
+  getDietAllergies(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<GetDietAllergiesDto> {
+    return this.usersService.getDietAllergies(id);
   }
 
   @Put(':id/diet-allergies')
