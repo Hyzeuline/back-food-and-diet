@@ -6,6 +6,7 @@ import request = require('supertest');
 import { I18nValidationPipe, I18nValidationExceptionFilter } from 'nestjs-i18n';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { AppModule } from 'src/app.module';
+import { dishes } from 'src/prisma/data/dishes';
 
 dotenv.config();
 
@@ -39,6 +40,8 @@ describe('Menus (e2e)', () => {
 
     prisma = moduleFixture.get<PrismaService>(PrismaService);
     await prisma.user.deleteMany();
+    await prisma.dish.deleteMany();
+    await prisma.dish.createMany({ data: dishes });
 
     await request(httpServer).post('/users/signup').send({
       email: 'iseline@gmail.com',
@@ -56,6 +59,7 @@ describe('Menus (e2e)', () => {
 
   afterAll(async () => {
     await prisma.user.deleteMany();
+    await prisma.dish.deleteMany();
     await app.close();
   });
 
