@@ -4,7 +4,7 @@ import { MealType } from 'generated/prisma/client';
 import { i18nValidationMessage } from 'nestjs-i18n';
 
 export class UpdateMealDto {
-  @Transform(({ value }) => new Date(value))
+  @Transform(({ value }: { value: string }) => new Date(value))
   @IsDate({ message: i18nValidationMessage('events.diaryFood.dateInvalid') })
   @IsOptional()
   date?: Date;

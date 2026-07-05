@@ -18,7 +18,7 @@
     "strictBindCallApply": false,
     "forceConsistentCasingInFileNames": false,
     "noFallthroughCasesInSwitch": false,
-    "types": ["jest", "node", "multer"],
+    "types": ["jest", "node", "multer", "luxon"],
     "paths": {
       "generated/prisma/client": ["./generated/prisma/client"]
     }

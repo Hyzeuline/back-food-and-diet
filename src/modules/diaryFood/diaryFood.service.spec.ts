@@ -115,12 +115,22 @@ describe('DiaryFoodService', () => {
     });
 
     it('should upload photo and create meal when file is provided', async () => {
-      const file = { mimetype: 'image/jpeg', buffer: Buffer.from('img') } as Express.Multer.File;
-      const mealWithPhoto = { ...mockMeal, photo: 'https://cloudinary.com/photo.jpg' };
+      const file = {
+        mimetype: 'image/jpeg',
+        buffer: Buffer.from('img'),
+      } as Express.Multer.File;
+      const mealWithPhoto = {
+        ...mockMeal,
+        photo: 'https://cloudinary.com/photo.jpg',
+      };
 
       mockPrismaService.diaryFood.create.mockResolvedValue(mealWithPhoto);
 
-      const result = await service.createMeal(1, { date: dto.date, mealType: dto.mealType }, file);
+      const result = await service.createMeal(
+        1,
+        { date: dto.date, mealType: dto.mealType },
+        file,
+      );
 
       expect(mockCloudinaryService.upload).toHaveBeenCalledWith(file, 1);
       expect(result.photo).toBe('https://cloudinary.com/photo.jpg');
@@ -153,25 +163,35 @@ describe('DiaryFoodService', () => {
     it('should throw NotFoundException if meal does not exist', async () => {
       mockPrismaService.diaryFood.findUnique.mockResolvedValue(null);
 
-      await expect(service.updateMeal(999, { description: 'Salade' })).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.updateMeal(999, { description: 'Salade' }),
+      ).rejects.toThrow(NotFoundException);
       expect(mockPrismaService.diaryFood.update).not.toHaveBeenCalled();
     });
 
     it('should throw BadRequestException if update would remove both description and photo', async () => {
-      const mealWithDescription = { ...mockMeal, description: 'Steack', photo: null };
-      mockPrismaService.diaryFood.findUnique.mockResolvedValue(mealWithDescription);
+      const mealWithDescription = {
+        ...mockMeal,
+        description: 'Steack',
+        photo: null,
+      };
+      mockPrismaService.diaryFood.findUnique.mockResolvedValue(
+        mealWithDescription,
+      );
 
-      await expect(
-        service.updateMeal(1, { description: '' }),
-      ).rejects.toThrow(BadRequestException);
+      await expect(service.updateMeal(1, { description: '' })).rejects.toThrow(
+        BadRequestException,
+      );
 
       expect(mockPrismaService.diaryFood.update).not.toHaveBeenCalled();
     });
 
     it('should allow update that removes description if photo remains', async () => {
-      const mealWithBoth = { ...mockMeal, description: 'Steack', photo: 'https://cloudinary.com/photo.jpg' };
+      const mealWithBoth = {
+        ...mockMeal,
+        description: 'Steack',
+        photo: 'https://cloudinary.com/photo.jpg',
+      };
       const updated = { ...mealWithBoth, description: '' };
 
       mockPrismaService.diaryFood.findUnique.mockResolvedValue(mealWithBoth);

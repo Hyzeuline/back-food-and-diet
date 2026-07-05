@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { DateTime } from 'luxon';
 import { I18nService } from 'nestjs-i18n';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -32,7 +36,11 @@ export class DiaryFoodService {
     });
   }
 
-  async createMeal(userId: number, createMealDto: CreateMealDto, file?: Express.Multer.File) {
+  async createMeal(
+    userId: number,
+    createMealDto: CreateMealDto,
+    file?: Express.Multer.File,
+  ) {
     if (!createMealDto.description && !file) {
       throw new BadRequestException(
         this.i18n.t('events.diaryFood.descriptionOrPhotoRequired'),
@@ -54,8 +62,12 @@ export class DiaryFoodService {
   async updateMeal(id: number, updateMealDto: UpdateMealDto) {
     const meal = await this.findById(id);
 
-    const resultingDescription = updateMealDto.description !== undefined ? updateMealDto.description : meal.description;
-    const resultingPhoto = updateMealDto.photo !== undefined ? updateMealDto.photo : meal.photo;
+    const resultingDescription =
+      updateMealDto.description !== undefined
+        ? updateMealDto.description
+        : meal.description;
+    const resultingPhoto =
+      updateMealDto.photo !== undefined ? updateMealDto.photo : meal.photo;
 
     if (!resultingDescription && !resultingPhoto) {
       throw new BadRequestException(

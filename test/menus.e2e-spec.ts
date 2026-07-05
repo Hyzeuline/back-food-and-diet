@@ -1,4 +1,5 @@
 import * as dotenv from 'dotenv';
+import { type Server } from 'http';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HttpStatus, INestApplication } from '@nestjs/common';
 import request = require('supertest');
@@ -10,6 +11,7 @@ dotenv.config();
 
 describe('Menus (e2e)', () => {
   let app: INestApplication;
+  let httpServer: Server;
   let prisma: PrismaService;
   let token: string;
 
@@ -33,17 +35,18 @@ describe('Menus (e2e)', () => {
     );
 
     await app.init();
+    httpServer = app.getHttpServer() as Server;
 
     prisma = moduleFixture.get<PrismaService>(PrismaService);
     await prisma.user.deleteMany();
 
-    await request(app.getHttpServer()).post('/users/signup').send({
+    await request(httpServer).post('/users/signup').send({
       email: 'iseline@gmail.com',
       username: 'iseline',
       password: 'Iselinevoison74.',
     });
 
-    const res = await request(app.getHttpServer()).post('/users/login').send({
+    const res = await request(httpServer).post('/users/login').send({
       email: 'iseline@gmail.com',
       password: 'Iselinevoison74.',
     });
@@ -58,13 +61,11 @@ describe('Menus (e2e)', () => {
 
   describe('GET /menus/generate', () => {
     it('should return 401 if no token', () => {
-      return request(app.getHttpServer())
-        .get('/menus/generate')
-        .expect(401);
+      return request(httpServer).get('/menus/generate').expect(401);
     });
 
     it('should return 200 with a 7-day menu', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .get('/menus/generate')
         .set('Authorization', `Bearer ${token}`)
         .expect(200)
@@ -75,7 +76,7 @@ describe('Menus (e2e)', () => {
     });
 
     it('each day should have the correct structure', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .get('/menus/generate')
         .set('Authorization', `Bearer ${token}`)
         .expect(200)
@@ -105,7 +106,7 @@ describe('Menus (e2e)', () => {
         data: { diet: 'vegetarian' },
       });
 
-      const res = await request(app.getHttpServer())
+      const res = await request(httpServer)
         .get('/menus/generate')
         .set('Authorization', `Bearer ${token}`)
         .expect(200);

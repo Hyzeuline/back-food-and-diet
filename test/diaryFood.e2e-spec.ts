@@ -1,4 +1,5 @@
 import * as dotenv from 'dotenv';
+import { type Server } from 'http';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HttpStatus, INestApplication } from '@nestjs/common';
 import request = require('supertest');
@@ -10,11 +11,14 @@ import { CloudinaryService } from 'src/modules/diaryFood/cloudinary.service';
 dotenv.config();
 
 const mockCloudinaryService = {
-  upload: jest.fn().mockResolvedValue({ secure_url: 'https://cloudinary.com/test-photo.jpg' }),
+  upload: jest
+    .fn()
+    .mockResolvedValue({ secure_url: 'https://cloudinary.com/test-photo.jpg' }),
 };
 
 describe('DiaryFood (e2e)', () => {
   let app: INestApplication;
+  let httpServer: Server;
   let prisma: PrismaService;
   let token: string;
   let userId: number;
@@ -42,24 +46,27 @@ describe('DiaryFood (e2e)', () => {
     );
 
     await app.init();
+    httpServer = app.getHttpServer() as Server;
 
     prisma = moduleFixture.get<PrismaService>(PrismaService);
     await prisma.diaryFood.deleteMany();
     await prisma.user.deleteMany();
 
-    await request(app.getHttpServer()).post('/users/signup').send({
+    await request(httpServer).post('/users/signup').send({
       email: 'iseline@gmail.com',
       username: 'iseline',
       password: 'Iselinevoison74.',
     });
 
-    const res = await request(app.getHttpServer()).post('/users/login').send({
+    const res = await request(httpServer).post('/users/login').send({
       email: 'iseline@gmail.com',
       password: 'Iselinevoison74.',
     });
 
     token = res.body.token;
-    const user = await prisma.user.findUnique({ where: { email: 'iseline@gmail.com' } });
+    const user = await prisma.user.findUnique({
+      where: { email: 'iseline@gmail.com' },
+    });
     userId = user.id;
   });
 
@@ -76,13 +83,13 @@ describe('DiaryFood (e2e)', () => {
 
   describe('GET /diary-food', () => {
     it('should return 401 if no token', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .get('/diary-food?date=2026-06-25')
         .expect(401);
     });
 
     it('should return an empty array if no meals for this date', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .get('/diary-food?date=2026-06-25')
         .set('Authorization', `Bearer ${token}`)
         .expect(200)
@@ -101,7 +108,7 @@ describe('DiaryFood (e2e)', () => {
         },
       });
 
-      return request(app.getHttpServer())
+      return request(httpServer)
         .get('/diary-food?date=2026-06-25')
         .set('Authorization', `Bearer ${token}`)
         .expect(200)
@@ -114,7 +121,7 @@ describe('DiaryFood (e2e)', () => {
 
   describe('POST /diary-food', () => {
     it('should return 401 if no token', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/diary-food')
         .field('date', '2026-06-25')
         .field('mealType', 'main_meal')
@@ -123,7 +130,7 @@ describe('DiaryFood (e2e)', () => {
     });
 
     it('should create a meal with description and return 201', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/diary-food')
         .set('Authorization', `Bearer ${token}`)
         .field('date', '2026-06-25')
@@ -138,12 +145,15 @@ describe('DiaryFood (e2e)', () => {
     });
 
     it('should create a meal with photo and return 201', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/diary-food')
         .set('Authorization', `Bearer ${token}`)
         .field('date', '2026-06-25')
         .field('mealType', 'breakfast')
-        .attach('photo', Buffer.from('fake-image'), { filename: 'test.jpg', contentType: 'image/jpeg' })
+        .attach('photo', Buffer.from('fake-image'), {
+          filename: 'test.jpg',
+          contentType: 'image/jpeg',
+        })
         .expect(201)
         .expect((res) => {
           expect(res.body.photo).toBe('https://cloudinary.com/test-photo.jpg');
@@ -152,7 +162,7 @@ describe('DiaryFood (e2e)', () => {
     });
 
     it('should return 400 if neither description nor photo is provided', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/diary-food')
         .set('Authorization', `Bearer ${token}`)
         .field('date', '2026-06-25')
@@ -161,7 +171,7 @@ describe('DiaryFood (e2e)', () => {
     });
 
     it('should return 400 if date format is invalid', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/diary-food')
         .set('Authorization', `Bearer ${token}`)
         .field('date', 'not-a-date')
@@ -171,7 +181,7 @@ describe('DiaryFood (e2e)', () => {
     });
 
     it('should return 400 if mealType is invalid', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/diary-food')
         .set('Authorization', `Bearer ${token}`)
         .field('date', '2026-06-25')
@@ -197,14 +207,14 @@ describe('DiaryFood (e2e)', () => {
     });
 
     it('should return 401 if no token', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .patch(`/diary-food/${mealId}`)
         .send({ description: 'Salade' })
         .expect(401);
     });
 
     it('should update a meal and return 200', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .patch(`/diary-food/${mealId}`)
         .set('Authorization', `Bearer ${token}`)
         .send({ description: 'Salade composée' })
@@ -215,7 +225,7 @@ describe('DiaryFood (e2e)', () => {
     });
 
     it('should return 404 if meal does not exist', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .patch('/diary-food/999999')
         .set('Authorization', `Bearer ${token}`)
         .send({ description: 'Salade composée' })
@@ -223,7 +233,7 @@ describe('DiaryFood (e2e)', () => {
     });
 
     it('should return 400 if update would remove description when no photo exists', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .patch(`/diary-food/${mealId}`)
         .set('Authorization', `Bearer ${token}`)
         .send({ description: '' })
@@ -247,20 +257,20 @@ describe('DiaryFood (e2e)', () => {
     });
 
     it('should return 401 if no token', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .delete(`/diary-food/${mealId}`)
         .expect(401);
     });
 
     it('should delete a meal and return 204', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .delete(`/diary-food/${mealId}`)
         .set('Authorization', `Bearer ${token}`)
         .expect(204);
     });
 
     it('should return 404 if meal does not exist', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .delete('/diary-food/999999')
         .set('Authorization', `Bearer ${token}`)
         .expect(404);
