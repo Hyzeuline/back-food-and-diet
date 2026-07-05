@@ -6,13 +6,15 @@ import * as path from 'path';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { LoggerMiddleware } from './middlewares/logger.middleware';
 import { AppController } from './app.controller';
-import { UsersModule } from './services/users/users.module';
-import { MenusModule } from './services/menus/menus.module';
+import { UsersModule } from './modules/users/users.module';
+import { MenusModule } from './modules/menus/menus.module';
+import { DiaryFoodModule } from './modules/diaryFood/diaryFood.module';
 
 @Module({
   imports: [
     UsersModule,
     MenusModule,
+    DiaryFoodModule,
     PrismaModule,
     ConfigModule.forRoot(),
     JwtModule.registerAsync({
