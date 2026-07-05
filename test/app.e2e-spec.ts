@@ -1,4 +1,5 @@
 import * as dotenv from 'dotenv';
+import { type Server } from 'http';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HttpStatus, INestApplication } from '@nestjs/common';
 import request = require('supertest');
@@ -11,6 +12,7 @@ dotenv.config();
 
 describe('Users (e2e)', () => {
   let app: INestApplication;
+  let httpServer: Server;
   let prisma: PrismaService;
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -32,6 +34,7 @@ describe('Users (e2e)', () => {
     );
 
     await app.init();
+    httpServer = app.getHttpServer() as Server;
 
     prisma = moduleFixture.get<PrismaService>(PrismaService);
     await prisma.user.deleteMany();
@@ -44,7 +47,7 @@ describe('Users (e2e)', () => {
 
   describe('POST /users/signup', () => {
     it('should create a user and return 201', async () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/users/signup')
         .send({
           email: 'iseline@gmail.com',
@@ -55,7 +58,7 @@ describe('Users (e2e)', () => {
     });
 
     it('should return 400 if email is invalid', async () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/users/signup')
         .send({
           email: 'invalid-email',
@@ -66,7 +69,7 @@ describe('Users (e2e)', () => {
     });
 
     it('should return 409 if email already exists', async () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/users/signup')
         .send({
           email: 'iseline@gmail.com',
@@ -79,7 +82,7 @@ describe('Users (e2e)', () => {
 
   describe('POST /users/login', () => {
     it('should return a token if credentials are valid', async () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/users/login')
         .send({
           email: 'iseline@gmail.com',
@@ -93,7 +96,7 @@ describe('Users (e2e)', () => {
     });
 
     it('should return 401 if password is wrong', async () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/users/login')
         .send({
           email: 'iseline@gmail.com',
@@ -108,7 +111,7 @@ describe('Users (e2e)', () => {
     let userId: number;
 
     beforeEach(async () => {
-      const res = await request(app.getHttpServer())
+      const res = await request(httpServer)
         .post('/users/login')
         .send({ email: 'iseline@gmail.com', password: 'Iselinevoison74.' });
       token = res.body.token;
@@ -120,14 +123,14 @@ describe('Users (e2e)', () => {
     });
 
     it('should return 401 if no token', async () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .put(`/users/${userId}`)
         .send({ username: 'new_username' })
         .expect(401);
     });
 
     it('should update user if token is valid', async () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .put(`/users/${userId}`)
         .set('Authorization', `Bearer ${token}`)
         .send({ username: 'new_username' })
@@ -142,12 +145,12 @@ describe('Users (e2e)', () => {
     beforeEach(async () => {
       await prisma.user.deleteMany();
 
-      await request(app.getHttpServer()).post('/users/signup').send({
+      await request(httpServer).post('/users/signup').send({
         email: 'iseline@gmail.com',
         username: 'iseline',
         password: 'Iselinevoison74.',
       });
-      const res = await request(app.getHttpServer()).post('/users/login').send({
+      const res = await request(httpServer).post('/users/login').send({
         email: 'iseline@gmail.com',
         password: 'Iselinevoison74.',
       });
@@ -161,20 +164,20 @@ describe('Users (e2e)', () => {
     });
 
     it('should return 401 if no token', async () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .delete(`/users/${userId}`)
         .expect(401);
     });
 
     it('should delete user if token is valid', async () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .delete(`/users/${userId}`)
         .set('Authorization', `Bearer ${token}`)
         .expect(204);
     });
 
     it('should return 404 if user does not exist', async () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .delete('/users/999999')
         .set('Authorization', `Bearer ${token}`)
         .expect(404);
@@ -184,7 +187,7 @@ describe('Users (e2e)', () => {
   describe('POST /users/forgot-password', () => {
     beforeAll(async () => {
       await prisma.user.deleteMany();
-      await request(app.getHttpServer()).post('/users/signup').send({
+      await request(httpServer).post('/users/signup').send({
         email: 'iseline@gmail.com',
         username: 'iseline',
         password: 'Iselinevoison74.',
@@ -192,21 +195,21 @@ describe('Users (e2e)', () => {
     });
 
     it('should return 204 for an existing email', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/users/forgot-password')
         .send({ email: 'iseline@gmail.com' })
         .expect(204);
     });
 
     it('should return 204 even if email does not exist', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/users/forgot-password')
         .send({ email: 'unknown@gmail.com' })
         .expect(204);
     });
 
     it('should return 400 if email format is invalid', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/users/forgot-password')
         .send({ email: 'not-an-email' })
         .expect(400);
@@ -218,12 +221,12 @@ describe('Users (e2e)', () => {
 
     beforeEach(async () => {
       await prisma.user.deleteMany();
-      await request(app.getHttpServer()).post('/users/signup').send({
+      await request(httpServer).post('/users/signup').send({
         email: 'iseline@gmail.com',
         username: 'iseline',
         password: 'Iselinevoison74.',
       });
-      await request(app.getHttpServer())
+      await request(httpServer)
         .post('/users/forgot-password')
         .send({ email: 'iseline@gmail.com' });
 
@@ -235,50 +238,50 @@ describe('Users (e2e)', () => {
     });
 
     it('should return 204 and allow login with new password', async () => {
-      await request(app.getHttpServer())
+      await request(httpServer)
         .post('/users/reset-password')
         .send({ token: resetToken, newPassword: 'NewPassword123.' })
         .expect(204);
 
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/users/login')
         .send({ email: 'iseline@gmail.com', password: 'NewPassword123.' })
         .expect(201);
     });
 
     it('should return 401 with old password after reset', async () => {
-      await request(app.getHttpServer())
+      await request(httpServer)
         .post('/users/reset-password')
         .send({ token: resetToken, newPassword: 'NewPassword123.' })
         .expect(204);
 
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/users/login')
         .send({ email: 'iseline@gmail.com', password: 'Iselinevoison74.' })
         .expect(401);
     });
 
     it('should return 400 if token is invalid', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/users/reset-password')
         .send({ token: 'invalid-token', newPassword: 'NewPassword123.' })
         .expect(400);
     });
 
     it('should return 400 if token is already used', async () => {
-      await request(app.getHttpServer())
+      await request(httpServer)
         .post('/users/reset-password')
         .send({ token: resetToken, newPassword: 'NewPassword123.' })
         .expect(204);
 
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/users/reset-password')
         .send({ token: resetToken, newPassword: 'AnotherPass123.' })
         .expect(400);
     });
 
     it('should return 400 if new password is too short', () => {
-      return request(app.getHttpServer())
+      return request(httpServer)
         .post('/users/reset-password')
         .send({ token: resetToken, newPassword: 'short' })
         .expect(400);

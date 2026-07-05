@@ -174,7 +174,12 @@ describe('UsersService (avec Prisma)', () => {
 
   describe('updateDietAllergies', () => {
     it('should update and return diet and allergies of the user', async () => {
-      const mockUser = { id: 1, email: 'iseline@gmail.com', hash: 'hash', username: 'iseline' };
+      const mockUser = {
+        id: 1,
+        email: 'iseline@gmail.com',
+        hash: 'hash',
+        username: 'iseline',
+      };
       const dto = { diet: Diet.vegetarian, allergies: [] };
       const mockResult = { id: 1, ...dto };
 
@@ -195,7 +200,10 @@ describe('UsersService (avec Prisma)', () => {
       mockPrismaService.user.findUnique.mockResolvedValue(null);
 
       await expect(
-        service.updateDietAllergies(999, { diet: Diet.vegetarian, allergies: [] }),
+        service.updateDietAllergies(999, {
+          diet: Diet.vegetarian,
+          allergies: [],
+        }),
       ).rejects.toThrow(NotFoundException);
       expect(mockPrismaService.user.update).not.toHaveBeenCalled();
     });
