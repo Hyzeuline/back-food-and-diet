@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -60,7 +61,20 @@ export class DiaryFoodService {
   }
 
   async updateMeal(id: number, updateMealDto: UpdateMealDto) {
-    const meal = await this.findById(id);
+    const meal = await this.prisma.diaryFood.findUnique({
+      where: { id },
+      include: { iaAnalyse: true },
+    });
+
+    if (!meal) {
+      throw new NotFoundException(this.i18n.t('events.diaryFood.mealNotFound'));
+    }
+
+    if (meal.iaAnalyse) {
+      throw new ForbiddenException(
+        this.i18n.t('events.diaryFood.mealAlreadyAnalysed'),
+      );
+    }
 
     const resultingDescription =
       updateMealDto.description !== undefined

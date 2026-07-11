@@ -6,7 +6,7 @@
     "^.+\\.(t|j)s$": "ts-jest"
   },
   "testEnvironment": "node",
-  "moduleNameMapper": {
+"moduleNameMapper": {
     "^generated/prisma/client$": "<rootDir>/generated/prisma/client",
     "^src/(.*)$": "<rootDir>/src/$1"
   }
