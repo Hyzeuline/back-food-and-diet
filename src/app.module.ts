@@ -9,12 +9,14 @@ import { AppController } from './app.controller';
 import { UsersModule } from './modules/users/users.module';
 import { MenusModule } from './modules/menus/menus.module';
 import { DiaryFoodModule } from './modules/diaryFood/diaryFood.module';
+import { MealAnalysisModule } from './modules/mealAnalysis/isAnalyse.module';
 
 @Module({
   imports: [
     UsersModule,
     MenusModule,
     DiaryFoodModule,
+    MealAnalysisModule,
     PrismaModule,
     ConfigModule.forRoot(),
     JwtModule.registerAsync({
