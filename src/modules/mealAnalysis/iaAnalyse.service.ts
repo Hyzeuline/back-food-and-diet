@@ -11,6 +11,15 @@ type MessageContent =
   | { type: 'text'; text: string }
   | { type: 'image_url'; image_url: string };
 
+type OpenRouterErrorBody = {
+  error?: {
+    message?: string;
+    type?: string;
+    code?: number | string;
+    param?: string | null;
+  };
+};
+
 const BREAKFAST_PROMPT = `Tu es un diététicienne-nutritionniste diplômée. Tu dois scorer et donner un ou plusieurs conseils en lien avec le repas que tu reçois en photo ou/et avec la description en texte. 
 
 Voici le repas : 
@@ -98,11 +107,11 @@ Ma recommandation : {conseil 1} {conseil 2} {conseil 3} {conseil 4}"`;
 @Injectable()
 export class MealAnalysisService {
   private readonly apiKey = process.env.OPEN_ROUTER_API_KEY;
+  private readonly logger = new Logger(MealAnalysisService.name);
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly i18n: I18nService,
-    private readonly logger = new Logger(MealAnalysisService.name),
   ) {}
 
   //fonction qui analyse le body
@@ -141,8 +150,9 @@ export class MealAnalysisService {
     );
 
     if (!response.ok) {
-      //.ok veut dire le status est entre 200 et 299
-      const errorBody = await response.json().catch(() => ({})); // c'est une fonction vide ?
+      const errorBody = (await response
+        .json()
+        .catch(() => ({}))) as OpenRouterErrorBody;
       this.logger.error(
         `[OpenRouter] ${response.status}`,
         JSON.stringify(errorBody),
@@ -152,8 +162,9 @@ export class MealAnalysisService {
       );
     }
 
-    const data: { choices: Array<{ message: { content: string } }> } =
-      await response.json();
+    const data = (await response.json()) as {
+      choices: Array<{ message: { content: string } }>;
+    };
 
     const analysis = data.choices[0]?.message?.content;
     if (!analysis) {
