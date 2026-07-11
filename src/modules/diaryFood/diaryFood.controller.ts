@@ -26,18 +26,17 @@ interface RequestWithUser extends Request {
 }
 
 @Controller('diary-food')
+@UseGuards(JwtGuard)
 export class DiaryFoodController {
   constructor(private readonly diaryFoodService: DiaryFoodService) {}
 
   @Get()
-  @UseGuards(JwtGuard)
   @HttpCode(200)
   findByDate(@Req() req: RequestWithUser, @Query('date') date: string) {
     return this.diaryFoodService.findByDate(req.user.id, new Date(date));
   }
 
   @Post()
-  @UseGuards(JwtGuard)
   @HttpCode(201)
   @UseInterceptors(FileInterceptor('photo'))
   createMeal(
@@ -49,7 +48,6 @@ export class DiaryFoodController {
   }
 
   @Patch(':id')
-  @UseGuards(JwtGuard)
   @HttpCode(200)
   updateMeal(
     @Param('id', ParseIntPipe) id: number,
@@ -59,7 +57,6 @@ export class DiaryFoodController {
   }
 
   @Delete(':id')
-  @UseGuards(JwtGuard)
   @HttpCode(204)
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.diaryFoodService.remove(id);

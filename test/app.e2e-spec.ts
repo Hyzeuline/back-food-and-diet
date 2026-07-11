@@ -176,11 +176,11 @@ describe('Users (e2e)', () => {
         .expect(204);
     });
 
-    it('should return 404 if user does not exist', async () => {
+    it('should return 403 if trying to delete another user', async () => {
       return request(httpServer)
         .delete('/users/999999')
         .set('Authorization', `Bearer ${token}`)
-        .expect(404);
+        .expect(403);
     });
   });
 
