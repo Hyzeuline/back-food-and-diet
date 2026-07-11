@@ -6,10 +6,11 @@ import {
 } from '@nestjs/common';
 import { I18nService } from 'nestjs-i18n';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { IaAnalyseResponseDto } from './dto/iaAnalyseResponse.dto';
 
 type MessageContent =
   | { type: 'text'; text: string }
-  | { type: 'image_url'; image_url: string };
+  | { type: 'image_url'; image_url: { url: string } };
 
 type OpenRouterErrorBody = {
   error?: {
@@ -114,14 +115,23 @@ export class MealAnalysisService {
     private readonly i18n: I18nService,
   ) {}
 
-  //fonction qui analyse le body
-  async analyzeMeal(diaryFoodId: number): Promise<{ analysis: string }> {
+  async analyzeMeal(
+    diaryFoodId: number,
+    userId: number,
+  ): Promise<IaAnalyseResponseDto> {
     const meal = await this.prisma.diaryFood.findUnique({
       where: { id: diaryFoodId },
     });
 
-    if (!meal) {
+    if (!meal || meal.userId !== userId) {
       throw new NotFoundException(this.i18n.t('events.diaryFood.mealNotFound'));
+    }
+
+    const existingAnalyse = await this.prisma.iaAnalyse.findUnique({
+      where: { diaryFoodId },
+    });
+    if (existingAnalyse) {
+      return { analysis: existingAnalyse.description };
     }
 
     const response = await fetch(
@@ -182,12 +192,16 @@ export class MealAnalysisService {
     return { analysis };
   }
 
-  async getAnalysis(diaryFoodId: number): Promise<{ analysis: string }> {
+  async getAnalysis(
+    diaryFoodId: number,
+    userId: number,
+  ): Promise<IaAnalyseResponseDto> {
     const record = await this.prisma.iaAnalyse.findUnique({
       where: { diaryFoodId },
+      include: { diaryFood: { select: { userId: true } } },
     });
 
-    if (!record) {
+    if (!record || record.diaryFood.userId !== userId) {
       throw new NotFoundException(
         this.i18n.t('events.iaAnalyse.analysisNotFound'),
       );
@@ -203,13 +217,13 @@ export class MealAnalysisService {
     if (meal.photo && meal.description) {
       return [
         { type: 'text', text: `Analyse ce repas : ${meal.description}` },
-        { type: 'image_url', image_url: meal.photo },
+        { type: 'image_url', image_url: { url: meal.photo } },
       ];
     }
     if (meal.photo) {
       return [
         { type: 'text', text: 'Analyse ce repas visible sur la photo.' },
-        { type: 'image_url', image_url: meal.photo },
+        { type: 'image_url', image_url: { url: meal.photo } },
       ];
     }
     return `Analyse ce repas : ${meal.description ?? ''}`;

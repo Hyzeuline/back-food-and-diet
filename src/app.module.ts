@@ -9,7 +9,7 @@ import { AppController } from './app.controller';
 import { UsersModule } from './modules/users/users.module';
 import { MenusModule } from './modules/menus/menus.module';
 import { DiaryFoodModule } from './modules/diaryFood/diaryFood.module';
-import { MealAnalysisModule } from './modules/mealAnalysis/isAnalyse.module';
+import { MealAnalysisModule } from './modules/mealAnalysis/iaAnalyse.module';
 
 @Module({
   imports: [
