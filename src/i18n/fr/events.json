@@ -14,12 +14,18 @@
   "menu": {
     "menuGenerationError": "La génération du menu a échoué pour l'utilisateur ${userId} après 3 tentatives"
   },
+  "iaAnalyse": {
+    "analysisError": "L'analyse nutritionnelle a échoué, veuillez réessayer",
+    "invalidResponse": "La réponse de l'analyse est invalide",
+    "analysisNotFound": "Analyse introuvable pour ce repas"
+  },
   "diaryFood": {
     "mealTypeMissing": "Le type de repas est manquant",
     "mealTypeInvalid": "Le format du type de repas est invalide",
     "dateMissing": "La date du repas est manquante",
     "dateInvalid": "Le format de la date est invalide",
     "mealNotFound": "Repas introuvable",
-    "descriptionOrPhotoRequired": "Une description ou une photo est requise"
+    "descriptionOrPhotoRequired": "Une description ou une photo est requise",
+    "mealAlreadyAnalysed": "Ce repas a déjà été analysé et ne peut plus être modifié"
   }
 }

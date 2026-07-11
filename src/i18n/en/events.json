@@ -14,12 +14,18 @@
   "menu": {
     "menuGenerationError": "Menu generation failed for user ${userId} after 3 attempts"
   },
+  "iaAnalyse": {
+    "analysisError": "Nutritional analysis failed, please try again",
+    "invalidResponse": "The analysis response is invalid",
+    "analysisNotFound": "No analysis found for this meal"
+  },
   "diaryFood": {
     "mealTypeMissing": "Meal type is missing",
     "mealTypeInvalid": "Meal type format is invalid",
     "dateMissing": "Meal date is missing",
     "dateInvalid": "Date format is invalid",
     "mealNotFound": "Meal not found",
-    "descriptionOrPhotoRequired": "A description or a photo is required"
+    "descriptionOrPhotoRequired": "A description or a photo is required",
+    "mealAlreadyAnalysed": "This meal has already been analysed and can no longer be modified"
   }
 }
