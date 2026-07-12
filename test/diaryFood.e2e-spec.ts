@@ -83,9 +83,7 @@ describe('DiaryFood (e2e)', () => {
 
   describe('GET /diary-food', () => {
     it('should return 401 if no token', () => {
-      return request(httpServer)
-        .get('/diary-food?date=2026-06-25')
-        .expect(401);
+      return request(httpServer).get('/diary-food?date=2026-06-25').expect(401);
     });
 
     it('should return an empty array if no meals for this date', () => {
@@ -185,7 +183,7 @@ describe('DiaryFood (e2e)', () => {
         .post('/diary-food')
         .set('Authorization', `Bearer ${token}`)
         .field('date', '2026-06-25')
-        .field('mealType', 'lunch')
+        .field('mealType', 'collation')
         .field('description', 'Salade')
         .expect(400);
     });
@@ -257,9 +255,7 @@ describe('DiaryFood (e2e)', () => {
     });
 
     it('should return 401 if no token', () => {
-      return request(httpServer)
-        .delete(`/diary-food/${mealId}`)
-        .expect(401);
+      return request(httpServer).delete(`/diary-food/${mealId}`).expect(401);
     });
 
     it('should delete a meal and return 204', () => {
