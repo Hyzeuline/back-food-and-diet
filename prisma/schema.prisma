@@ -113,7 +113,7 @@ model DiaryFood {
   date        DateTime  @db.Date
   mealType    MealType
   description String?
-  photo       String?
+  photos      String[]  @default([])
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   userId      Int

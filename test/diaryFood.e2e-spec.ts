@@ -148,13 +148,15 @@ describe('DiaryFood (e2e)', () => {
         .set('Authorization', `Bearer ${token}`)
         .field('date', '2026-06-25')
         .field('mealType', 'breakfast')
-        .attach('photo', Buffer.from('fake-image'), {
+        .attach('photos', Buffer.from('fake-image'), {
           filename: 'test.jpg',
           contentType: 'image/jpeg',
         })
         .expect(201)
         .expect((res) => {
-          expect(res.body.photo).toBe('https://cloudinary.com/test-photo.jpg');
+          expect(res.body.photos[0]).toBe(
+            'https://cloudinary.com/test-photo.jpg',
+          );
           expect(mockCloudinaryService.upload).toHaveBeenCalledTimes(1);
         });
     });

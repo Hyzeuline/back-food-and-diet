@@ -31,36 +31,51 @@ export class DiaryFoodService {
       .startOf('day')
       .toJSDate();
 
-    return this.prisma.diaryFood.findMany({
+    const meals = await this.prisma.diaryFood.findMany({
       where: { userId, date: day },
       orderBy: { mealType: 'asc' },
+      include: { iaAnalyse: { select: { description: true } } },
     });
+
+    return meals.map(({ iaAnalyse, ...meal }) => ({
+      ...meal,
+      analysis: iaAnalyse?.description ?? null,
+    }));
   }
 
   async createMeal(
     userId: number,
     createMealDto: CreateMealDto,
-    file?: Express.Multer.File,
+    files?: Express.Multer.File[],
   ) {
-    if (!createMealDto.description && !file) {
+    if (!createMealDto.description && (!files || files.length === 0)) {
       throw new BadRequestException(
         this.i18n.t('events.diaryFood.descriptionOrPhotoRequired'),
       );
     }
 
-    let photo: string | undefined;
-
-    if (file) {
-      const uploadResponse = await this.cloudinaryService.upload(file, userId);
-      photo = uploadResponse.secure_url;
-    }
+    const photos = files
+      ? await Promise.all(
+          files.map(async file => {
+            const uploadResponse = await this.cloudinaryService.upload(
+              file,
+              userId,
+            );
+            return uploadResponse.secure_url;
+          }),
+        )
+      : [];
 
     return this.prisma.diaryFood.create({
-      data: { ...createMealDto, userId, photo },
+      data: { ...createMealDto, userId, photos },
     });
   }
 
-  async updateMeal(id: number, updateMealDto: UpdateMealDto) {
+  async updateMeal(
+    id: number,
+    updateMealDto: UpdateMealDto,
+    files?: Express.Multer.File[],
+  ) {
     const meal = await this.prisma.diaryFood.findUnique({
       where: { id },
       include: { iaAnalyse: true },
@@ -76,14 +91,27 @@ export class DiaryFoodService {
       );
     }
 
+    const uploadedPhotos = files?.length
+      ? await Promise.all(
+          files.map(async file => {
+            const uploadResponse = await this.cloudinaryService.upload(
+              file,
+              meal.userId,
+            );
+            return uploadResponse.secure_url;
+          }),
+        )
+      : [];
+
     const resultingDescription =
       updateMealDto.description !== undefined
         ? updateMealDto.description
         : meal.description;
-    const resultingPhoto =
-      updateMealDto.photo !== undefined ? updateMealDto.photo : meal.photo;
+    const keptPhotos =
+      updateMealDto.photos !== undefined ? updateMealDto.photos : meal.photos;
+    const resultingPhotos = [...keptPhotos, ...uploadedPhotos];
 
-    if (!resultingDescription && !resultingPhoto) {
+    if (!resultingDescription && resultingPhotos.length === 0) {
       throw new BadRequestException(
         this.i18n.t('events.diaryFood.descriptionOrPhotoRequired'),
       );
@@ -91,7 +119,7 @@ export class DiaryFoodService {
 
     return this.prisma.diaryFood.update({
       where: { id },
-      data: updateMealDto,
+      data: { ...updateMealDto, photos: resultingPhotos },
     });
   }
 

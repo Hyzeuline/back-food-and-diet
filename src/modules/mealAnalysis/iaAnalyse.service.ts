@@ -59,9 +59,15 @@ JE NE VEUX PAS QUE TU ME RENVOIE LE DÉTAIL DE TON ANALYSE.
 
 **La réponse de l’analyse que tu dois me donner doit suivre exactement ce schéma :**
 
+Chaque conseil doit être sur sa propre ligne et commencer par "- ".
+
 “Le score nutritionnel de ton assiette est de {score}/5
 
-Ma recommandation : {conseil 1} {conseil 2} {conseil 3} {conseil 4}”`;
+Ma recommandation :
+- {conseil 1}
+- {conseil 2}
+- {conseil 3}
+- {conseil 4}”`;
 
 const MAIN_MEAL_PROMPT = `Tu es une diététicienne-nutritionniste diplômée. Tu dois scorer et donner un ou plusieurs conseils en lien avec le repas que tu reçois en photo ou/et avec la description en texte.
 
@@ -101,9 +107,15 @@ JE NE VEUX PAS QUE TU ME RENVOIE LE DÉTAIL DE TON ANALYSE.
 
 **La réponse de l'analyse que tu dois me donner doit suivre exactement ce schéma :**
 
+Chaque conseil doit être sur sa propre ligne et commencer par "- ".
+
 "Le score nutritionnel de ton assiette est de {score}/5
 
-Ma recommandation : {conseil 1} {conseil 2} {conseil 3} {conseil 4}"`;
+Ma recommandation :
+- {conseil 1}
+- {conseil 2}
+- {conseil 3}
+- {conseil 4}"`;
 
 @Injectable()
 export class MealAnalysisService {
@@ -212,18 +224,22 @@ export class MealAnalysisService {
 
   private buildContent(meal: {
     description: string | null;
-    photo: string | null;
+    photos: string[];
   }): string | MessageContent[] {
-    if (meal.photo && meal.description) {
+    const imageParts = meal.photos.map(
+      (url): MessageContent => ({ type: 'image_url', image_url: { url } }),
+    );
+
+    if (imageParts.length > 0 && meal.description) {
       return [
         { type: 'text', text: `Analyse ce repas : ${meal.description}` },
-        { type: 'image_url', image_url: { url: meal.photo } },
+        ...imageParts,
       ];
     }
-    if (meal.photo) {
+    if (imageParts.length > 0) {
       return [
         { type: 'text', text: 'Analyse ce repas visible sur la photo.' },
-        { type: 'image_url', image_url: { url: meal.photo } },
+        ...imageParts,
       ];
     }
     return `Analyse ce repas : ${meal.description ?? ''}`;
