@@ -34,7 +34,7 @@ describe('DiaryFoodService', () => {
     date: new Date('2026-06-25'),
     mealType: MealType.main_meal,
     description: 'Steack haché et frites',
-    photo: null,
+    photos: [],
     createdAt: new Date(),
     updatedAt: new Date(),
     userId: 1,
@@ -79,10 +79,11 @@ describe('DiaryFoodService', () => {
 
       const result = await service.findByDate(1, new Date('2026-06-25'));
 
-      expect(result).toEqual([mockMeal]);
+      expect(result).toEqual([{ ...mockMeal, analysis: null }]);
       expect(mockPrismaService.diaryFood.findMany).toHaveBeenCalledWith({
         where: { userId: 1, date: expect.any(Date) },
         orderBy: { mealType: 'asc' },
+        include: { iaAnalyse: { select: { description: true } } },
       });
     });
 
@@ -109,7 +110,7 @@ describe('DiaryFoodService', () => {
 
       expect(result).toEqual(mockMeal);
       expect(mockPrismaService.diaryFood.create).toHaveBeenCalledWith({
-        data: { ...dto, userId: 1, photo: undefined },
+        data: { ...dto, userId: 1, photos: [] },
       });
       expect(mockCloudinaryService.upload).not.toHaveBeenCalled();
     });
@@ -121,7 +122,7 @@ describe('DiaryFoodService', () => {
       } as Express.Multer.File;
       const mealWithPhoto = {
         ...mockMeal,
-        photo: 'https://cloudinary.com/photo.jpg',
+        photos: ['https://cloudinary.com/photo.jpg'],
       };
 
       mockPrismaService.diaryFood.create.mockResolvedValue(mealWithPhoto);
@@ -129,11 +130,11 @@ describe('DiaryFoodService', () => {
       const result = await service.createMeal(
         1,
         { date: dto.date, mealType: dto.mealType },
-        file,
+        [file],
       );
 
       expect(mockCloudinaryService.upload).toHaveBeenCalledWith(file, 1);
-      expect(result.photo).toBe('https://cloudinary.com/photo.jpg');
+      expect(result.photos[0]).toBe('https://cloudinary.com/photo.jpg');
     });
 
     it('should throw BadRequestException if neither description nor file is provided', async () => {
@@ -156,7 +157,7 @@ describe('DiaryFoodService', () => {
       expect(result).toEqual(updatedMeal);
       expect(mockPrismaService.diaryFood.update).toHaveBeenCalledWith({
         where: { id: 1 },
-        data: { description: 'Salade' },
+        data: { description: 'Salade', photos: [] },
       });
     });
 
@@ -173,7 +174,7 @@ describe('DiaryFoodService', () => {
       const mealWithDescription = {
         ...mockMeal,
         description: 'Steack',
-        photo: null,
+        photos: [],
       };
       mockPrismaService.diaryFood.findUnique.mockResolvedValue(
         mealWithDescription,
@@ -190,7 +191,7 @@ describe('DiaryFoodService', () => {
       const mealWithBoth = {
         ...mockMeal,
         description: 'Steack',
-        photo: 'https://cloudinary.com/photo.jpg',
+        photos: ['https://cloudinary.com/photo.jpg'],
       };
       const updated = { ...mealWithBoth, description: '' };
 

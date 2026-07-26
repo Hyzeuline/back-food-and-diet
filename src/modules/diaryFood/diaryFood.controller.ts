@@ -10,11 +10,11 @@ import {
   Post,
   Query,
   Req,
-  UploadedFile,
+  UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FilesInterceptor } from '@nestjs/platform-express';
 import { Request } from 'express';
 import { JwtGuard } from 'src/guards/jwt.guard';
 import { DiaryFoodService } from './diaryFood.service';
@@ -38,22 +38,24 @@ export class DiaryFoodController {
 
   @Post()
   @HttpCode(201)
-  @UseInterceptors(FileInterceptor('photo'))
+  @UseInterceptors(FilesInterceptor('photos', 3))
   createMeal(
     @Req() req: RequestWithUser,
     @Body() createMealDto: CreateMealDto,
-    @UploadedFile() file?: Express.Multer.File,
+    @UploadedFiles() files?: Express.Multer.File[],
   ) {
-    return this.diaryFoodService.createMeal(req.user.id, createMealDto, file);
+    return this.diaryFoodService.createMeal(req.user.id, createMealDto, files);
   }
 
   @Patch(':id')
   @HttpCode(200)
+  @UseInterceptors(FilesInterceptor('photos', 3))
   updateMeal(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateMealDto: UpdateMealDto,
+    @UploadedFiles() files?: Express.Multer.File[],
   ) {
-    return this.diaryFoodService.updateMeal(id, updateMealDto);
+    return this.diaryFoodService.updateMeal(id, updateMealDto, files);
   }
 
   @Delete(':id')
