@@ -1,107 +1,223 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Food & Diet — API (back-end)
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API REST de l'application **Food & Diet**, une application mobile de suivi alimentaire
+et de génération de menus avec analyse nutritionnelle assistée par IA.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Ce dépôt contient la partie back-end (API métier + accès aux données). Le client mobile
+se trouve dans le dépôt [`front-food-and-diet`](../front-food-and-diet).
 
-## Description
+---
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## 1. Stack technique
 
-## Project setup
+| Domaine | Technologie |
+| --- | --- |
+| Langage | TypeScript |
+| Framework | [NestJS](https://nestjs.com/) |
+| ORM | [Prisma](https://www.prisma.io/) |
+| Base de données | PostgreSQL 16 |
+| Authentification | JWT (`@nestjs/jwt`) |
+| Hashing mots de passe | argon2 |
+| Validation | `class-validator` + `class-transformer` |
+| Internationalisation | `nestjs-i18n` (fr / en) |
+| Emails | [Resend](https://resend.com/) |
+| Stockage images | [Cloudinary](https://cloudinary.com/) |
+| Analyse IA | [OpenRouter](https://openrouter.ai/) |
+| Tests | Jest (unitaires) + Supertest (e2e) |
+| Conteneurisation | Docker + Docker Compose |
 
-```bash
-$ pnpm install
+---
+
+## 2. Architecture
+
+Architecture **multicouche** organisée par modules métier (convention NestJS).
+Chaque module isole les trois couches :
+
+```
+src/
+├── modules/
+│   ├── users/          # Authentification, profil, régimes & allergies
+│   ├── menus/          # Génération de menus
+│   ├── diaryFood/      # Journal alimentaire
+│   └── mealAnalysis/   # Analyse nutritionnelle des repas (IA)
+│       ├── *.controller.ts   # Couche présentation (HTTP)
+│       ├── *.service.ts      # Couche métier (logique applicative)
+│       └── dto/              # Objets de transfert + validation
+├── guards/             # jwt.guard.ts — protection des routes
+├── middlewares/        # logger.middleware.ts
+├── prisma/             # Service d'accès à la base (couche données)
+├── i18n/               # Traductions fr / en
+├── app.module.ts       # Configuration racine (ConfigModule, JWT…)
+└── main.ts             # Bootstrap, pipe de validation globale
+
+prisma/
+├── schema.prisma       # Modèles de données
+└── migrations/         # Historique des migrations
 ```
 
-## Compile and run the project
+---
+
+## 3. Prérequis
+
+- [Node.js](https://nodejs.org/) 22+
+- [pnpm](https://pnpm.io/) 10+
+- [PostgreSQL](https://www.postgresql.org/) 16 (ou Docker)
+- Comptes / clés API : Resend, Cloudinary, OpenRouter
+
+---
+
+## 4. Installation
 
 ```bash
-# development
-$ pnpm run start
+# 1. Installer les dépendances
+pnpm install
 
-# watch mode
-$ pnpm run start:dev
+# 2. Créer le fichier d'environnement
+cp .env.example .env
+# puis renseigner les valeurs (voir section Variables d'environnement)
 
-# production mode
-$ pnpm run start:prod
+# 3. Générer le client Prisma
+pnpm prisma generate
+
+# 4. Appliquer les migrations sur la base
+pnpm prisma migrate deploy
 ```
 
-## Run tests
+---
+
+## 5. Variables d'environnement
+
+Voir [`.env.example`](.env.example) pour le modèle complet.
+
+| Variable | Description |
+| --- | --- |
+| `DATABASE_URL` | URL de connexion PostgreSQL |
+| `JWT_SECRET` | Secret de signature des tokens JWT |
+| `PORT` | Port d'écoute de l'API (défaut : 3000) |
+| `NODE_ENV` | `development` / `production` |
+| `RESEND_API_KEY` | Clé API Resend (emails de réinitialisation) |
+| `CLOUDINARY_CLOUD_NAME` | Nom du cloud Cloudinary |
+| `CLOUDINARY_API_KEY` | Clé API Cloudinary |
+| `CLOUDINARY_API_SECRET_KEY` | Secret API Cloudinary |
+| `OPEN_ROUTER_API_KEY` | Clé API OpenRouter (analyse IA) |
+
+---
+
+## 6. Lancer le projet
 
 ```bash
-# unit tests
-$ pnpm run test
+# Développement (rechargement à chaud)
+pnpm start:dev
 
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
+# Production
+pnpm build
+pnpm start:prod
 ```
 
-## Deployment
+L'API est disponible sur `http://localhost:3000`.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Avec Docker
 
 ```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+# Environnement de développement (base seule)
+docker compose -f docker-compose.dev.yml up
+
+# Stack complète (API + base)
+docker compose up --build
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+---
 
-## Resources
+## 7. Tests
 
-Check out a few resources that may come in handy when working with NestJS:
+```bash
+pnpm test           # Tests unitaires
+pnpm test:watch     # Mode watch
+pnpm test:cov       # Couverture
+pnpm test:e2e       # Tests end-to-end (Supertest + PostgreSQL)
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+La stratégie de tests est documentée dans
+[`front-food-and-diet/docs/strategie-de-tests.md`](../front-food-and-diet/docs/strategie-de-tests.md).
 
-## Support
+---
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## 8. API — principaux endpoints
 
-## Stay in touch
+Toutes les routes protégées attendent un header `Authorization: Bearer <token>`.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### Users — `/users`
+| Méthode | Route | Description |
+| --- | --- | --- |
+| POST | `/users/signup` | Inscription |
+| POST | `/users/login` | Connexion (retourne un JWT) |
+| POST | `/users/forgot-password` | Demande de réinitialisation |
+| POST | `/users/reset-password` | Réinitialisation du mot de passe |
+| PUT | `/users/:id` | Mise à jour du profil |
+| GET | `/users/:id/diet-allergies` | Régimes & allergies |
+| PUT | `/users/:id/diet-allergies` | Mise à jour régimes & allergies |
+| DELETE | `/users/:id` | Suppression du compte |
 
-## License
+### Menus — `/menus`
+| Méthode | Route | Description |
+| --- | --- | --- |
+| GET | `/menus/generate` | Génération d'un menu |
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Journal alimentaire — `/diary-food`
+| Méthode | Route | Description |
+| --- | --- | --- |
+| GET | `/diary-food` | Liste des entrées |
+| POST | `/diary-food` | Ajout d'un repas |
+| PATCH | `/diary-food/:id` | Modification d'un repas |
+| DELETE | `/diary-food/:id` | Suppression d'un repas |
 
+### Analyse de repas — `/meal-analysis`
+| Méthode | Route | Description |
+| --- | --- | --- |
+| POST | `/meal-analysis/:diaryFoodId` | Lancer l'analyse IA d'un repas |
+| GET | `/meal-analysis/:diaryFoodId` | Récupérer l'analyse d'un repas |
 
----------------------
-lancer l'app avec Docker compose : 
-- git clone  
-- docker compose up -d
+> Une collection **Postman** documente l'ensemble des requêtes (voir dossier `docs/`).
 
-arrêter l'app : 
-- docker compose down -v 
+---
+
+## 9. Sécurité
+
+Mesures conformes aux recommandations ANSSI mises en place dans l'API :
+
+- Mots de passe hachés avec **argon2**
+- Authentification par **JWT** (`jwt.guard.ts`)
+- Validation stricte des entrées via **DTO + `class-validator`** (pipe global
+  `whitelist` / `forbidNonWhitelisted`)
+- Tokens de réinitialisation de mot de passe à usage unique et expirants
+- **En-têtes de sécurité HTTP** via [Helmet](https://helmetjs.github.io/)
+  (anti-clickjacking, anti-sniffing, masquage de `X-Powered-By`…)
+- **CORS** restreint : origines autorisées configurables via `CORS_ORIGIN`,
+  méthodes et en-têtes (`Authorization`, `Content-Type`) explicitement déclarés
+- **Rate limiting** (`@nestjs/throttler`) :
+  - 100 requêtes / minute par IP (global)
+  - 5 requêtes / minute sur les routes sensibles `login`, `forgot-password`,
+    `reset-password` (protection contre le brute-force et le spam d'emails)
+- Secrets isolés via variables d'environnement
+
+---
+
+## 10. Base de données
+
+- SGBD : **PostgreSQL** (relationnel)
+- ORM : **Prisma**
+- Modèles : `User`, `PasswordResetToken`, `Dish`, `DiaryFood`, `IaAnalyse`,
+  `MealAnalysisMetric`
+- Migrations versionnées dans `prisma/migrations/`
+
+```bash
+pnpm prisma studio   # Explorer la base via l'interface Prisma
+```
+
+---
+
+## 11. CI/CD
+
+Pipeline GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) :
+lint & build, tests unitaires, tests e2e (avec service PostgreSQL) à chaque push et
+pull request sur `main`.
