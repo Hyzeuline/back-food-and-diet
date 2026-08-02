@@ -146,6 +146,7 @@ export class MealAnalysisService {
       return { analysis: existingAnalyse.description };
     }
 
+    const start = Date.now();
     const response = await fetch(
       'https://openrouter.ai/api/v1/chat/completions',
       {
@@ -179,6 +180,7 @@ export class MealAnalysisService {
         `[OpenRouter] ${response.status}`,
         JSON.stringify(errorBody),
       );
+      await this.recordAnalysisMetric(diaryFoodId, Date.now() - start, false);
       throw new BadGatewayException(
         this.i18n.t('events.iaAnalyse.analysisError'),
       );
@@ -190,16 +192,21 @@ export class MealAnalysisService {
 
     const analysis = data.choices[0]?.message?.content;
     if (!analysis) {
+      await this.recordAnalysisMetric(diaryFoodId, Date.now() - start, false);
       throw new BadGatewayException(
         this.i18n.t('events.iaAnalyse.invalidResponse'),
       );
     }
+
+    const durationMs = Date.now() - start;
 
     await this.prisma.iaAnalyse.upsert({
       where: { diaryFoodId },
       create: { date: meal.date, description: analysis, diaryFoodId },
       update: { date: meal.date, description: analysis },
     });
+
+    await this.recordAnalysisMetric(diaryFoodId, durationMs, true);
 
     return { analysis };
   }
@@ -220,6 +227,20 @@ export class MealAnalysisService {
     }
 
     return { analysis: record.description };
+  }
+
+  private async recordAnalysisMetric(
+    diaryFoodId: number,
+    durationMs: number,
+    success: boolean,
+  ): Promise<void> {
+    try {
+      await this.prisma.mealAnalysisMetric.create({
+        data: { diaryFoodId, durationMs, success },
+      });
+    } catch (error) {
+      this.logger.error('Failed to record meal analysis metric', error);
+    }
   }
 
   private buildContent(meal: {
