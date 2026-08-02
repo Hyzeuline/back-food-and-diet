@@ -13,6 +13,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { Request } from 'express';
+import { Throttle } from '@nestjs/throttler';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create_user.dto';
 import { UpdateUserDto } from './dto/update_user.dto';
@@ -39,18 +40,21 @@ export class UsersController {
     return this.usersService.create(createUserDto);
   }
 
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('login')
   @HttpCode(201)
   login(@Body() loginUserDto: LoginUserDto) {
     return this.usersService.login(loginUserDto);
   }
 
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('forgot-password')
   @HttpCode(204)
   forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
     return this.usersService.forgotPassword(forgotPasswordDto.email);
   }
 
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('reset-password')
   @HttpCode(204)
   resetPassword(@Body() ResetPasswordDto: ResetPasswordDto) {
@@ -98,10 +102,7 @@ export class UsersController {
   @Delete(':id')
   @UseGuards(JwtGuard)
   @HttpCode(204)
-  remove(
-    @Param('id', ParseIntPipe) id: number,
-    @Req() req: RequestWithUser,
-  ) {
+  remove(@Param('id', ParseIntPipe) id: number, @Req() req: RequestWithUser) {
     if (id !== req.user.id) throw new ForbiddenException();
     return this.usersService.remove(id);
   }
