@@ -131,3 +131,11 @@ model IaAnalyse {
   updatedAt   DateTime  @updatedAt
 }
 
+model MealAnalysisMetric {
+  id          Int      @id @default(autoincrement())
+  diaryFoodId Int?
+  durationMs  Int
+  success     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
