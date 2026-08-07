@@ -1475,7 +1475,8 @@ export const dishes: Prisma.DishCreateManyInput[] = [
     proteinType: ProteinType.legume,
     season: Season.all_year,
     diet: Diet.vegetarian,
-    imageUrl: null,
+    imageUrl:
+      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1786091714/galette_pois_chiche_salade_a1nrcg.png',
     allergies: [Allergies.sesame],
     recipeId: null,
   },
@@ -1493,7 +1494,7 @@ export const dishes: Prisma.DishCreateManyInput[] = [
     season: Season.all_year,
     diet: Diet.vegetarian,
     imageUrl:
-      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1786091714/galette_pois_chiche_salade_a1nrcg.png',
+      'https://res.cloudinary.com/dn0tyxukd/image/upload/v1786091714/poelee_quinoa_poischiche_legumes_zctiop.png',
     allergies: [],
     recipeId: null,
   },
