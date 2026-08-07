@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsDate,
   IsEnum,
   IsNotEmpty,
@@ -29,4 +30,12 @@ export class CreateMealDto {
   @IsString()
   @IsOptional()
   description?: string;
+
+  @Transform(({ value }: { value: unknown }) => {
+    if (typeof value === 'string') return value === 'true';
+    return value;
+  })
+  @IsBoolean()
+  @IsOptional()
+  fromMenu?: boolean;
 }

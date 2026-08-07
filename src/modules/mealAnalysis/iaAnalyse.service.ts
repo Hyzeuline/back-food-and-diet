@@ -1,5 +1,6 @@
 import {
   BadGatewayException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -137,6 +138,12 @@ export class MealAnalysisService {
 
     if (!meal || meal.userId !== userId) {
       throw new NotFoundException(this.i18n.t('events.diaryFood.mealNotFound'));
+    }
+
+    if (meal.fromMenu) {
+      throw new ForbiddenException(
+        this.i18n.t('events.iaAnalyse.analysisNotAllowedFromMenu'),
+      );
     }
 
     const existingAnalyse = await this.prisma.iaAnalyse.findUnique({

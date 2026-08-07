@@ -17,7 +17,8 @@
   "iaAnalyse": {
     "analysisError": "L'analyse nutritionnelle a échoué, veuillez réessayer",
     "invalidResponse": "La réponse de l'analyse est invalide",
-    "analysisNotFound": "Analyse introuvable pour ce repas"
+    "analysisNotFound": "Analyse introuvable pour ce repas",
+    "analysisNotAllowedFromMenu": "Ce repas provient de votre menu et est déjà équilibré, il ne peut pas être analysé"
   },
   "diaryFood": {
     "mealTypeMissing": "Le type de repas est manquant",
