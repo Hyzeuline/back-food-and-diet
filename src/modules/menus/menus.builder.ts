@@ -21,10 +21,9 @@ export const buildMeal = (
   ): boolean =>
     exclusiveGroups.every(
       (group) =>
-        !group.some(
-          (category) =>
-            mealCategories.has(category) &&
-            dish.foodCategory.includes(category),
+        !(
+          group.some((category) => mealCategories.has(category)) &&
+          group.some((category) => dish.foodCategory.includes(category))
         ),
     );
 
@@ -126,19 +125,20 @@ export const buildMeal = (
         starter.foodCategory.forEach((fc) => mealCategories.add(fc));
       }
     }
-    const mealHasCarbOrPastry =
-      mealCategories.has(FoodCategory.carb) ||
-      mealCategories.has(FoodCategory.pastry);
-
     const allDesserts = getAvailableDishes(dessertPool, currentMealTitles);
 
-    const dessertCandidates = mealHasCarbOrPastry
-      ? allDesserts.filter(
-          (dish) =>
-            dish.foodCategory.includes(FoodCategory.dairy_product) ||
-            dish.foodCategory.includes(FoodCategory.fruit),
-        )
-      : allDesserts;
+    const exclusiveDesserts = allDesserts.filter((dish) =>
+      respectExclusiveCategories(dish, mealCategories),
+    );
+    const fruitDesserts = allDesserts.filter((dish) =>
+      dish.foodCategory.includes(FoodCategory.fruit),
+    );
+
+    const dessertCandidates = exclusiveDesserts.length
+      ? exclusiveDesserts
+      : fruitDesserts.length
+        ? fruitDesserts
+        : allDesserts;
 
     const dessert = pickRandom(dessertCandidates);
     if (dessert) currentMealTitles.add(dessert.titleFr);
