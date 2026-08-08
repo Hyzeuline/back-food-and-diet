@@ -114,6 +114,7 @@ model DiaryFood {
   mealType    MealType
   description String?
   photos      String[]  @default([])
+  fromMenu    Boolean   @default(false)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   userId      Int

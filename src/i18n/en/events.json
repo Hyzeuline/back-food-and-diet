@@ -17,7 +17,8 @@
   "iaAnalyse": {
     "analysisError": "Nutritional analysis failed, please try again",
     "invalidResponse": "The analysis response is invalid",
-    "analysisNotFound": "No analysis found for this meal"
+    "analysisNotFound": "No analysis found for this meal",
+    "analysisNotAllowedFromMenu": "This meal comes from your menu and is already balanced, it cannot be analysed"
   },
   "diaryFood": {
     "mealTypeMissing": "Meal type is missing",
