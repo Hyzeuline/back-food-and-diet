@@ -134,6 +134,7 @@ describe('DiaryFood (e2e)', () => {
         .field('date', '2026-06-25')
         .field('mealType', 'main_meal')
         .field('description', 'Steack haché et frites')
+        .field('fromMenu', 'false')
         .expect(201)
         .expect((res) => {
           expect(res.body.description).toBe('Steack haché et frites');
@@ -148,6 +149,7 @@ describe('DiaryFood (e2e)', () => {
         .set('Authorization', `Bearer ${token}`)
         .field('date', '2026-06-25')
         .field('mealType', 'breakfast')
+        .field('fromMenu', 'false')
         .attach('photos', Buffer.from('fake-image'), {
           filename: 'test.jpg',
           contentType: 'image/jpeg',

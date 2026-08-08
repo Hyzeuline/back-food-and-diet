@@ -36,6 +36,5 @@ export class CreateMealDto {
     return value;
   })
   @IsBoolean()
-  @IsOptional()
-  fromMenu?: boolean;
+  fromMenu: boolean;
 }
