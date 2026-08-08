@@ -134,11 +134,23 @@ export const buildMeal = (
       dish.foodCategory.includes(FoodCategory.fruit),
     );
 
-    const dessertCandidates = exclusiveDesserts.length
-      ? exclusiveDesserts
-      : fruitDesserts.length
-        ? fruitDesserts
-        : allDesserts;
+    const mealMissingCarb =
+      !mealCategories.has(FoodCategory.carb) &&
+      !mealCategories.has(FoodCategory.pastry);
+    const carbDesserts = exclusiveDesserts.filter(
+      (dish) =>
+        dish.foodCategory.includes(FoodCategory.carb) ||
+        dish.foodCategory.includes(FoodCategory.pastry),
+    );
+
+    const dessertCandidates =
+      mealMissingCarb && carbDesserts.length
+        ? carbDesserts
+        : exclusiveDesserts.length
+          ? exclusiveDesserts
+          : fruitDesserts.length
+            ? fruitDesserts
+            : allDesserts;
 
     const dessert = pickRandom(dessertCandidates);
     if (dessert) currentMealTitles.add(dessert.titleFr);

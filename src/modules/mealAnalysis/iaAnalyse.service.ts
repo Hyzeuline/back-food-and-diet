@@ -62,9 +62,9 @@ JE NE VEUX PAS QUE TU ME RENVOIE LE DÉTAIL DE TON ANALYSE.
 
 Chaque conseil doit être sur sa propre ligne et commencer par "- ".
 
-“Le score nutritionnel de ton assiette est de {score}/5
+“Score nutritionnel : **{score}/5**
 
-Ma recommandation :
+**Mes recommandations :**
 - {conseil 1}
 - {conseil 2}
 - {conseil 3}
@@ -110,9 +110,9 @@ JE NE VEUX PAS QUE TU ME RENVOIE LE DÉTAIL DE TON ANALYSE.
 
 Chaque conseil doit être sur sa propre ligne et commencer par "- ".
 
-"Le score nutritionnel de ton assiette est de {score}/5
+"Score nutritionnel : **{score}/5**
 
-Ma recommandation :
+**Mes recommandations :**
 - {conseil 1}
 - {conseil 2}
 - {conseil 3}
