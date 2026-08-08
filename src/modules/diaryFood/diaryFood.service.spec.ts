@@ -101,6 +101,7 @@ describe('DiaryFoodService', () => {
       date: new Date('2026-06-25'),
       mealType: MealType.main_meal,
       description: 'Steack haché et frites',
+      fromMenu: false,
     };
 
     it('should create a meal with description only', async () => {
@@ -129,7 +130,7 @@ describe('DiaryFoodService', () => {
 
       const result = await service.createMeal(
         1,
-        { date: dto.date, mealType: dto.mealType },
+        { date: dto.date, mealType: dto.mealType, fromMenu: false },
         [file],
       );
 
@@ -139,7 +140,11 @@ describe('DiaryFoodService', () => {
 
     it('should throw BadRequestException if neither description nor file is provided', async () => {
       await expect(
-        service.createMeal(1, { date: dto.date, mealType: dto.mealType }),
+        service.createMeal(1, {
+          date: dto.date,
+          mealType: dto.mealType,
+          fromMenu: false,
+        }),
       ).rejects.toThrow(BadRequestException);
 
       expect(mockPrismaService.diaryFood.create).not.toHaveBeenCalled();
