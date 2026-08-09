@@ -25,6 +25,7 @@ import { JwtGuard } from 'src/guards/jwt.guard';
 import { LoginUserDto } from './dto/login_user.dto';
 import { ForgotPasswordDto } from './dto/forgot_password.dto';
 import { ResetPasswordDto } from './dto/reset_password.dto';
+import { CreateConsentDto } from './dto/create_consent.dto';
 
 interface RequestWithUser extends Request {
   user: { id: number; email: string; username: string };
@@ -97,6 +98,18 @@ export class UsersController {
   ) {
     if (id !== req.user.id) throw new ForbiddenException();
     return this.usersService.updateDietAllergies(id, updateDietAllergiesdto);
+  }
+
+  @Post(':id/consents')
+  @UseGuards(JwtGuard)
+  @HttpCode(201)
+  acceptConsent(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() createConsentDto: CreateConsentDto,
+    @Req() req: RequestWithUser,
+  ) {
+    if (id !== req.user.id) throw new ForbiddenException();
+    return this.usersService.acceptConsent(id, createConsentDto);
   }
 
   @Delete(':id')
