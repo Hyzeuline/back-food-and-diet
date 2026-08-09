@@ -83,10 +83,11 @@ describe('UsersService (avec Prisma)', () => {
       };
 
       mockPrismaService.user.create.mockResolvedValue(created);
+      mockJwtService.signAsync.mockResolvedValue('generated_token');
 
       const result = await service.create(dto);
 
-      expect(result).toEqual(created);
+      expect(result).toEqual({ token: expect.any(String) });
       expect(mockPrismaService.user.create).toHaveBeenCalledWith({
         data: {
           email: dto.email,
