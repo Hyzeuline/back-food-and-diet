@@ -25,6 +25,10 @@ describe('UsersService (avec Prisma)', () => {
       findUnique: jest.fn(),
       update: jest.fn(),
     },
+    consent: {
+      create: jest.fn(),
+      findFirst: jest.fn(),
+    },
     $transaction: jest.fn().mockImplementation((ops) => Promise.all(ops)),
   };
 
@@ -61,15 +65,18 @@ describe('UsersService (avec Prisma)', () => {
   });
 
   describe('create', () => {
-    it('should create a user and return it', async () => {
+    it('should create a user with its first consent and return it', async () => {
       const dto = {
         email: 'iseline@gmail.com',
         username: 'iseline',
         password: 'password',
+        cguVersion: '1.0',
+        consentHealthData: true,
       };
       const created = {
         id: 1,
-        ...dto,
+        email: dto.email,
+        username: dto.username,
         hash: 'hashed_password',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -87,6 +94,12 @@ describe('UsersService (avec Prisma)', () => {
           hash: expect.any(String),
           diet: Diet.omnivore,
           allergies: [],
+          consents: {
+            create: {
+              cguVersion: dto.cguVersion,
+              consentHealthData: dto.consentHealthData,
+            },
+          },
         },
         select: { id: true, email: true, username: true },
       });
@@ -94,7 +107,7 @@ describe('UsersService (avec Prisma)', () => {
   });
 
   describe('login', () => {
-    it('should connect the user if his account exist', async () => {
+    it('should connect the user and return the latest accepted cgu version', async () => {
       const dto = {
         email: 'iseline@gmail.com',
         password: 'password',
@@ -107,15 +120,88 @@ describe('UsersService (avec Prisma)', () => {
       };
 
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
+      mockPrismaService.consent.findFirst.mockResolvedValue({
+        cguVersion: '1.0',
+      });
       mockJwtService.signAsync.mockResolvedValue('generated_token');
 
       const result = await service.login(dto);
-      expect(result).toEqual({ token: expect.any(String) });
+      expect(result).toEqual({
+        token: expect.any(String),
+        cguVersion: '1.0',
+      });
       expect(mockJwtService.signAsync).toHaveBeenCalledWith({
         id: mockUser.id,
         email: mockUser.email,
         username: mockUser.username,
       });
+    });
+
+    it('should return a null cgu version when the user never consented', async () => {
+      const dto = {
+        email: 'iseline@gmail.com',
+        password: 'password',
+      };
+      const mockUser = {
+        id: 1,
+        email: dto.email,
+        username: 'iseline',
+        hash: await argon2.hash(dto.password),
+      };
+
+      mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
+      mockPrismaService.consent.findFirst.mockResolvedValue(null);
+
+      const result = await service.login(dto);
+      expect(result).toEqual({
+        token: expect.any(String),
+        cguVersion: null,
+      });
+    });
+  });
+
+  describe('acceptConsent', () => {
+    it('should create a new consent for an existing user', async () => {
+      const mockUser = {
+        id: 1,
+        email: 'iseline@gmail.com',
+        username: 'iseline',
+        hash: 'hash',
+      };
+      const dto = { cguVersion: '2.0', consentHealthData: true };
+      const created = { id: 5, userId: 1, ...dto, acceptedAt: new Date() };
+
+      mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
+      mockPrismaService.consent.create.mockResolvedValue(created);
+
+      const result = await service.acceptConsent(1, dto);
+
+      expect(result).toEqual(created);
+      expect(mockPrismaService.consent.create).toHaveBeenCalledWith({
+        data: {
+          userId: 1,
+          cguVersion: dto.cguVersion,
+          consentHealthData: dto.consentHealthData,
+        },
+        select: {
+          id: true,
+          cguVersion: true,
+          consentHealthData: true,
+          acceptedAt: true,
+        },
+      });
+    });
+
+    it('should throw NotFoundException if user does not exist', async () => {
+      mockPrismaService.user.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.acceptConsent(999, {
+          cguVersion: '1.0',
+          consentHealthData: true,
+        }),
+      ).rejects.toThrow(NotFoundException);
+      expect(mockPrismaService.consent.create).not.toHaveBeenCalled();
     });
   });
 
