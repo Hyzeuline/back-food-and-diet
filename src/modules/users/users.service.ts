@@ -46,7 +46,7 @@ export class UsersService {
   async create(createUserDto: CreateUserDto) {
     try {
       const hash = await argon2.hash(createUserDto.password);
-      return await this.prisma.user.create({
+      const user = await this.prisma.user.create({
         data: {
           email: createUserDto.email,
           username: createUserDto.username,
@@ -62,6 +62,12 @@ export class UsersService {
         },
         select: { id: true, email: true, username: true },
       });
+      const token = await this.jwt.signAsync({
+        id: user.id,
+        username: user.username,
+        email: user.email,
+      });
+      return { token };
     } catch (error) {
       if (
         error instanceof PrismaClientKnownRequestError &&
