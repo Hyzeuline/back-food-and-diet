@@ -17,7 +17,7 @@ services:
       - /app/node_modules
       - /app/generated
       - /app/dist
-    command: pnpm start:dev
+    command: sh -c "npx prisma migrate deploy && pnpm start:dev"
     depends_on:
       db:
         condition: service_healthy
