@@ -56,6 +56,8 @@ describe('DiaryFood (e2e)', () => {
       email: 'iseline@gmail.com',
       username: 'iseline',
       password: 'Iselinevoison74.',
+      cguVersion: '1.0',
+      consentHealthData: true,
     });
 
     const res = await request(httpServer).post('/users/login').send({

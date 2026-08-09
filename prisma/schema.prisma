@@ -81,6 +81,16 @@ model User {
   updatedAt DateTime @updatedAt
   passwordResetTokens PasswordResetToken[]
   diaryFood DiaryFood[]
+  consents Consent[]
+}
+
+model Consent {
+  id                Int      @id @default(autoincrement())
+  cguVersion        String
+  consentHealthData Boolean
+  acceptedAt        DateTime @default(now())
+  userId            Int
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model PasswordResetToken {

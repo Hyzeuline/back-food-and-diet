@@ -5,6 +5,8 @@
     "usernameLength": "Username must be at least 2 characters long",
     "emailAlreadyExist": "This email is already used",
     "lengthPassword": "Password must be at least 12 characters long",
+    "consentRequired": "You must accept the processing of your health data to create an account",
+    "cguVersionRequired": "The terms of service version is required",
     "userNotFound": "User not found",
     "resetPasswordEmailSent": "A password reset email has been sent",
     "passwordResetSuccess": "Password reset successfully",

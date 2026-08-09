@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateUserDto } from './dto/create_user.dto';
+import { CreateConsentDto } from './dto/create_consent.dto';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { UpdateUserDto } from './dto/update_user.dto';
 import { Diet } from 'generated/prisma/client';
@@ -52,6 +53,12 @@ export class UsersService {
           hash,
           diet: Diet.omnivore,
           allergies: [],
+          consents: {
+            create: {
+              cguVersion: createUserDto.cguVersion,
+              consentHealthData: createUserDto.consentHealthData,
+            },
+          },
         },
         select: { id: true, email: true, username: true },
       });
@@ -80,7 +87,29 @@ export class UsersService {
       username: user.username,
       email: user.email,
     });
-    return { token };
+    const latestConsent = await this.prisma.consent.findFirst({
+      where: { userId: user.id },
+      orderBy: { acceptedAt: 'desc' },
+      select: { cguVersion: true },
+    });
+    return { token, cguVersion: latestConsent?.cguVersion ?? null };
+  }
+
+  async acceptConsent(userId: number, createConsentDto: CreateConsentDto) {
+    await this.findById(userId);
+    return this.prisma.consent.create({
+      data: {
+        userId,
+        cguVersion: createConsentDto.cguVersion,
+        consentHealthData: createConsentDto.consentHealthData,
+      },
+      select: {
+        id: true,
+        cguVersion: true,
+        consentHealthData: true,
+        acceptedAt: true,
+      },
+    });
   }
 
   async update(id: number, updateUserDto: UpdateUserDto) {

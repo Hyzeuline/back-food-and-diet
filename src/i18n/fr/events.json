@@ -5,6 +5,8 @@
     "usernameLength": "Le nom d'utilisateur doit comporter au moins 2 caractères",
     "emailAlreadyExist": "Cet email est déjà utilisé",
     "lengthPassword": "Le mot de passe doit comporter au moins 12 caractères",
+    "consentRequired": "Vous devez accepter le traitement de vos données de santé pour créer un compte",
+    "cguVersionRequired": "La version des CGU est requise",
     "userNotFound": "Utilisateur non trouvé",
     "resetPasswordEmailSent": "Un email de réinitialisation de mot de passe a été envoyé",
     "passwordResetSuccess": "Mot de passe réinitialisé avec succès",
