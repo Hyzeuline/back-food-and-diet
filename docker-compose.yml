@@ -1,6 +1,7 @@
 services:
   api:
     build: .
+    command: sh -c "npx prisma migrate deploy && pnpm start:prod"
     ports:
       - '3000:3000'
     environment:
