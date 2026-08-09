@@ -53,6 +53,8 @@ describe('Users (e2e)', () => {
           email: 'iseline@gmail.com',
           username: 'iseline',
           password: 'Iselinevoison74.',
+          cguVersion: '1.0',
+          consentHealthData: true,
         })
         .expect(201);
     });
@@ -75,6 +77,8 @@ describe('Users (e2e)', () => {
           email: 'iseline@gmail.com',
           username: 'iseline',
           password: 'Iselinevoison74.',
+          cguVersion: '1.0',
+          consentHealthData: true,
         })
         .expect(409);
     });
@@ -149,6 +153,8 @@ describe('Users (e2e)', () => {
         email: 'iseline@gmail.com',
         username: 'iseline',
         password: 'Iselinevoison74.',
+        cguVersion: '1.0',
+        consentHealthData: true,
       });
       const res = await request(httpServer).post('/users/login').send({
         email: 'iseline@gmail.com',
@@ -164,9 +170,7 @@ describe('Users (e2e)', () => {
     });
 
     it('should return 401 if no token', async () => {
-      return request(httpServer)
-        .delete(`/users/${userId}`)
-        .expect(401);
+      return request(httpServer).delete(`/users/${userId}`).expect(401);
     });
 
     it('should delete user if token is valid', async () => {
@@ -191,6 +195,8 @@ describe('Users (e2e)', () => {
         email: 'iseline@gmail.com',
         username: 'iseline',
         password: 'Iselinevoison74.',
+        cguVersion: '1.0',
+        consentHealthData: true,
       });
     });
 
@@ -225,6 +231,8 @@ describe('Users (e2e)', () => {
         email: 'iseline@gmail.com',
         username: 'iseline',
         password: 'Iselinevoison74.',
+        cguVersion: '1.0',
+        consentHealthData: true,
       });
       await request(httpServer)
         .post('/users/forgot-password')
