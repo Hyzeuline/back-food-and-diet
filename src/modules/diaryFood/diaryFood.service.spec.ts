@@ -83,7 +83,7 @@ describe('DiaryFoodService', () => {
       expect(mockPrismaService.diaryFood.findMany).toHaveBeenCalledWith({
         where: { userId: 1, date: expect.any(Date) },
         orderBy: { mealType: 'asc' },
-        include: { iaAnalyse: { select: { description: true } } },
+        include: { iaAnalyse: { select: { score: true, advices: true } } },
       });
     });
 
