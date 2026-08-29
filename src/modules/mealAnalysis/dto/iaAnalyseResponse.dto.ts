@@ -1,3 +1,4 @@
 export class IaAnalyseResponseDto {
-  analysis: string;
+  score: number | null;
+  advices: string[];
 }
