@@ -34,12 +34,12 @@ export class DiaryFoodService {
     const meals = await this.prisma.diaryFood.findMany({
       where: { userId, date: day },
       orderBy: { mealType: 'asc' },
-      include: { iaAnalyse: { select: { description: true } } },
+      include: { iaAnalyse: { select: { score: true, advices: true } } },
     });
 
     return meals.map(({ iaAnalyse, ...meal }) => ({
       ...meal,
-      analysis: iaAnalyse?.description ?? null,
+      analysis: iaAnalyse ?? null,
     }));
   }
 
@@ -56,7 +56,7 @@ export class DiaryFoodService {
 
     const photos = files
       ? await Promise.all(
-          files.map(async file => {
+          files.map(async (file) => {
             const uploadResponse = await this.cloudinaryService.upload(
               file,
               userId,
@@ -93,7 +93,7 @@ export class DiaryFoodService {
 
     const uploadedPhotos = files?.length
       ? await Promise.all(
-          files.map(async file => {
+          files.map(async (file) => {
             const uploadResponse = await this.cloudinaryService.upload(
               file,
               meal.userId,

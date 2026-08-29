@@ -4,6 +4,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import { I18nService } from 'nestjs-i18n';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -28,13 +29,16 @@ Voici le repas :
 
 **Calcul du score** 
 
-Le score s’applique sur 5 critères : 
+Le score s’applique sur 6 critères : 
 
-- Est-ce que j’ai les 2 catégories d’aliments dans l’assiette du petit déjeuner :  féculents et fruits ? Il faut que tu identifies les aliments sur la photo ou dans le texte, que tu les catégorises dans les catégories suivantes : légumes/fruit, féculents, protéines, produit laitiers, produits sucrés et ensuite qui tu répondes oui ou non à la question.
+- Est-ce que j’ai des féculents dans le repas ? Il faut que tu identifies les aliments sur la photo ou dans le texte, que tu les catégorises dans les catégories suivantes : fruits, féculents, protéines, produit laitiers, produits sucrés et ensuite qui tu répondes oui ou non à la question.
 
-⇒ Si la réponse est oui ajouter +1 au score  sinon iil faut ajouter le conseil dans  les recommandations  : “Ajouter des {catégorie(s) manquante(s)} sur les repas suivants pour les équilibrer”
+⇒ Si la réponse est oui ajouter +1 au score  sinon il faut ajouter le conseil dans  les recommandations  : “Ajouter des féculents sur les petits déjeuners suivants pour les équilibrer”
 
-⇒ Si tu n’arrives pas à identifier un ou plusieurs aliments il faut que tu informes en disant “Je n’ai pas réussi à faire mon analyse car je n’arrive pas à identifier les aliments dans le repas”.  
+⇒ Si tu n'arrives pas à identifier un ou plusieurs aliments, tu dois appeler return_meal_score avec :
+   - score: null
+   - advices: []
+   - error_message: "Je n'ai pas réussi à faire mon analyse car je n'arrive pas à identifier les aliments dans le repas"
 
 - Est-ce qu’il y a un ou des produits sucrés dans le repas ?
 
@@ -44,31 +48,25 @@ Le score s’applique sur 5 critères :
 
 ⇒ Si ajoute +1 au score sinon ajoute un conseil dans mes recommandations :”Ajouter un fruit au petit déjeuner permet d’apporter des fibres et des vitamines”
 
-- Est-ce qu’il y a un excès de matières grasses dans le repas ?
-
-un excès de matière est la présence de charcuterie, viennoiserie, double portion de beurre
+- Est-ce qu’il y a un excès de matières grasses dans le repas ? Attention Un excès de matière est la présence de charcuterie, viennoiserie, double portion de beurre
 
 ⇒ si oui ajoute un conseil dans mes recommandations :”Eviter l’excès de matières grasses améliore la santé” Sinon ajoute +1 au score 
 
-- Est-ce qu’il y a des doubles catégories de féculents et/ou produits laitiers dans le repas ?
+- Est-ce qu’il y a une double catégorie de féculent  ?
 
-⇒ Si oui  ajoute dans la recommandation : “Eviter la duplication de {catégorie dupliquée} dans un repas” si non ajoute +1 au score
+⇒ Si oui  ajoute dans la recommandation : “Eviter la duplication de féculents dans un repas” si non ajoute +1 au score
 
-Si le score est de 5/5  le conseil a jouter dans les recommandations est : “Félicitations votre repas est équilibré !”
+- Est-ce qu’il y a une double catégorie de produit laitier  ?
 
-JE NE VEUX PAS QUE TU ME RENVOIE LE DÉTAIL DE TON ANALYSE.
+⇒ Si oui  ajoute dans la recommandation : “Eviter la duplication de produits laitiers dans un repas” si non ajoute +1 au score
 
-**La réponse de l’analyse que tu dois me donner doit suivre exactement ce schéma :**
+Si le score est de 6/6  le conseil a ajouter dans les recommandations est : “Félicitations votre repas est équilibré !”
 
-Chaque conseil doit être sur sa propre ligne et commencer par "- ".
+Dans le cas normal (identification des aliments réussie), appelle return_meal_score avec :
+   - score: le score calculé sur 6
+   - advices: la liste des conseils générés
 
-“Score nutritionnel : **{score}/5**
-
-**Mes recommandations :**
-- {conseil 1}
-- {conseil 2}
-- {conseil 3}
-- {conseil 4}”`;
+JE NE VEUX PAS QUE TU ME RENVOIE LE DÉTAIL DE TON ANALYSE. Appelle uniquement la fonction return_meal_score.`;
 
 const MAIN_MEAL_PROMPT = `Tu es une diététicienne-nutritionniste diplômée. Tu dois scorer et donner un ou plusieurs conseils en lien avec le repas que tu reçois en photo ou/et avec la description en texte.
 
@@ -76,17 +74,20 @@ Voici le repas :
 
 **Calcul du score**
 
-Le score s'applique sur 5 critères :
+Le score s'applique sur 6 critères :
 
 - Est-ce que j'ai les 3 catégories d'aliments dans l'assiette du repas du midi ou du soir : protéines, féculents et légumes ? Il faut que tu identifies les aliments sur la photo ou dans le texte, que tu les catégorises dans les catégories suivantes : légumes/fruit, féculents, protéines, produit laitiers, produits sucrés et ensuite que tu répondes oui ou non à la question.
 
 ⇒ Si la réponse est oui ajouter +1 au score sinon il faut ajouter le conseil dans les recommandations : "Ajouter des {catégorie(s) manquante(s)} sur les repas suivants pour les équilibrer"
 
-⇒ Si tu n'arrives pas à identifier un ou plusieurs aliments il faut que tu informes en disant "Je n'ai pas réussi à faire mon analyse car je n'arrive pas à identifier les aliments dans le repas".
+⇒ Si tu n'arrives pas à identifier un ou plusieurs aliments, tu dois appeler return_meal_score avec :
+   - score: null
+   - advices: []
+   - error_message: "Je n'ai pas réussi à faire mon analyse car je n'arrive pas à identifier les aliments dans le repas"
 
 - Est-ce les aliments sont bien répartis dans l'assiette midi et soir ? Le féculent doit représenter 1/4, la protéine 1/4 et les légumes 1/2 de l'assiette. OU la répartition peut être 1/3 de féculent 1/3 de légumes et 1/3 de l'assiette.
 
-Attention la description texte ne va pas toujours renseigner cette info.
+Attention la description texte ne va pas toujours renseigner cette information.
 
 ⇒ Si oui ajoute +1 au score sinon ou si tu n'arrives pas à analyser la répartition dans l'assiette par photo ou par texte il faut ajouter le conseil dans les recommandations : "L'équilibre d'une assiette doit représenter 1/4 de féculent, 1/4 de protéines et 1/2 de légumes."
 
@@ -94,29 +95,25 @@ Attention la description texte ne va pas toujours renseigner cette info.
 
 ⇒ Si oui ajoute le conseil suivant aux recommandations : "Réduire la consommation de produits sucrés améliore l'état de santé ({aliment(s) identifié(s)})" sinon ajoute +1 au score
 
-- Est-ce qu'il y a un ou des produits gras dans le repas ?
+- Est-ce qu'il y a un excès produits gras dans le repas comme beaucoup de sauce, de charcuterie, des fritures ?
 
 ⇒ Si oui ajoute le conseil suivant aux recommandations : "Réduire la consommation de produits gras améliore l'état de santé ({aliment(s) identifié(s)})" sinon ajoute +1 au score
 
-- Est-ce qu'il y a des doubles catégories de féculents et/ou protéines dans le repas ?
+- Est-ce qu'il y a des doubles catégories de féculents dans le repas ?
 
-⇒ Si oui ajoute dans la recommandation : "Eviter la duplication de {catégorie dupliquée} dans un repas" sinon ajoute +1 au score
+⇒ Si oui ajoute dans la recommandation : "Eviter la duplication de féculents dans un repas ({aliments identifiés})" sinon ajoute +1 au score
 
-Si le score est de 5/5 le conseil à ajouter dans les recommandations est : "Félicitations votre repas est équilibré !"
+- Est-ce qu'il y a des doubles catégories de protéines dans le repas ?
 
-JE NE VEUX PAS QUE TU ME RENVOIE LE DÉTAIL DE TON ANALYSE.
+⇒ Si oui ajoute dans la recommandation : "Eviter la duplication de protéines dans un repas ({aliments identifiés})" sinon ajoute +1 au score
 
-**La réponse de l'analyse que tu dois me donner doit suivre exactement ce schéma :**
+Si le score est de 6/6 le conseil à ajouter dans les recommandations est : "Félicitations votre repas est équilibré !"
 
-Chaque conseil doit être sur sa propre ligne et commencer par "- ".
+Dans le cas normal (identification des aliments réussie), appelle return_meal_score avec :
+   - score: le score calculé sur 6
+   - advices: la liste des conseils générés
 
-"Score nutritionnel : **{score}/5**
-
-**Mes recommandations :**
-- {conseil 1}
-- {conseil 2}
-- {conseil 3}
-- {conseil 4}"`;
+JE NE VEUX PAS QUE TU ME RENVOIE LE DÉTAIL DE TON ANALYSE. Appelle uniquement la fonction return_meal_score.`;
 
 @Injectable()
 export class MealAnalysisService {
@@ -150,7 +147,14 @@ export class MealAnalysisService {
       where: { diaryFoodId },
     });
     if (existingAnalyse) {
-      return { analysis: existingAnalyse.description };
+      if (existingAnalyse.error_message) {
+        throw new UnprocessableEntityException(existingAnalyse.error_message);
+      }
+      const analysis: IaAnalyseResponseDto = {
+        score: existingAnalyse.score,
+        advices: existingAnalyse.advices,
+      };
+      return analysis;
     }
 
     const start = Date.now();
@@ -175,6 +179,32 @@ export class MealAnalysisService {
             },
             { role: 'user', content: this.buildContent(meal) },
           ],
+          tools: [
+            {
+              type: 'function',
+              function: {
+                name: 'return_meal_score',
+                description:
+                  'Retourne le score du repas et des conseils associés',
+                parameters: {
+                  type: 'object',
+                  properties: {
+                    score: { type: ['number', 'null'] },
+                    advices: {
+                      type: 'array',
+                      items: { type: 'string' },
+                    },
+                    error_message: { type: 'string' },
+                  },
+                  required: ['score', 'advices'],
+                },
+              },
+            },
+          ],
+          tool_choice: {
+            type: 'function',
+            function: { name: 'return_meal_score' },
+          },
         }),
       },
     );
@@ -194,28 +224,56 @@ export class MealAnalysisService {
     }
 
     const data = (await response.json()) as {
-      choices: Array<{ message: { content: string } }>;
+      choices: Array<{
+        message: { tool_calls: Array<{ function: { arguments: string } }> };
+      }>;
     };
 
-    const analysis = data.choices[0]?.message?.content;
-    if (!analysis) {
+    const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
+    if (!toolCall) {
       await this.recordAnalysisMetric(diaryFoodId, Date.now() - start, false);
       throw new BadGatewayException(
         this.i18n.t('events.iaAnalyse.invalidResponse'),
       );
     }
 
+    const parsed = JSON.parse(toolCall.function.arguments) as {
+      score: number | null;
+      advices: string[];
+      error_message?: string;
+    };
     const durationMs = Date.now() - start;
 
-    await this.prisma.iaAnalyse.upsert({
-      where: { diaryFoodId },
-      create: { date: meal.date, description: analysis, diaryFoodId },
-      update: { date: meal.date, description: analysis },
+    if (parsed.error_message) {
+      await this.prisma.iaAnalyse.create({
+        data: {
+          date: meal.date,
+          score: null,
+          advices: [],
+          error_message: parsed.error_message,
+          diaryFoodId,
+        },
+      });
+      await this.recordAnalysisMetric(diaryFoodId, durationMs, false);
+      throw new UnprocessableEntityException(parsed.error_message);
+    }
+
+    await this.prisma.iaAnalyse.create({
+      data: {
+        date: meal.date,
+        score: parsed.score,
+        advices: parsed.advices,
+        diaryFoodId,
+      },
     });
 
     await this.recordAnalysisMetric(diaryFoodId, durationMs, true);
 
-    return { analysis };
+    const analysis: IaAnalyseResponseDto = {
+      score: parsed.score,
+      advices: parsed.advices,
+    };
+    return analysis;
   }
 
   async getAnalysis(
@@ -233,7 +291,15 @@ export class MealAnalysisService {
       );
     }
 
-    return { analysis: record.description };
+    if (record.error_message) {
+      throw new UnprocessableEntityException(record.error_message);
+    }
+
+    const analysis: IaAnalyseResponseDto = {
+      score: record.score,
+      advices: record.advices,
+    };
+    return analysis;
   }
 
   private async recordAnalysisMetric(
