@@ -135,7 +135,9 @@ model DiaryFood {
 model IaAnalyse {
   id          Int       @id @default(autoincrement())
   date        DateTime  @db.Date
-  description String
+  score         Int?
+  advices       String[]
+  error_message String?
   diaryFoodId Int       @unique
   diaryFood   DiaryFood @relation(fields: [diaryFoodId], references: [id], onDelete: Cascade)
   createdAt   DateTime  @default(now())

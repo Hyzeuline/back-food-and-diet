@@ -1,0 +1,2 @@
+ALTER TABLE "IaAnalyse" ALTER COLUMN "score" DROP NOT NULL;
+ALTER TABLE "IaAnalyse" ADD COLUMN "error_message" TEXT;
