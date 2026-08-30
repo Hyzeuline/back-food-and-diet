@@ -221,3 +221,19 @@ pnpm prisma studio   # Explorer la base via l'interface Prisma
 Pipeline GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) :
 lint & build, tests unitaires, tests e2e (avec service PostgreSQL) à chaque push et
 pull request sur `main`.
+
+---
+
+## 12. Déploiement — Northflank
+
+Hébergeur : [Northflank](https://northflank.com) — build depuis le `Dockerfile`, addon PostgreSQL 16, redéploiement automatique à chaque push sur `main`.
+
+```
+GitHub (push main)
+  └─► Northflank build (Dockerfile)
+        └─► Release command : pnpm prisma migrate deploy
+              └─► Démarrage : pnpm start:prod
+```
+
+Variables d'environnement à configurer : voir [`.env.example`](.env.example).  
+Health check : `GET /health` → `{ "status": "ok" }`.
