@@ -1,5 +1,25 @@
-.env
+# Dépendances et artefacts de build
 node_modules
 dist
+generated
+coverage
+
+# Environnement local (les secrets ne doivent JAMAIS entrer dans l'image)
+.env*
+
+# Git et CI
 .git
+.gitignore
+.github
+
+# Outils de développement
+.husky
+.vscode
+.idea
+
+# Documentation et fichiers non nécessaires à l'exécution
 *.md
+docs
+
+# Logs
+*.log
