@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { Resend } from 'resend';
 
 @Injectable()
@@ -22,8 +22,8 @@ export class MailService {
       to: email,
       subject: 'Réinitialisation de votre mot de passe',
       html: `
-        <h2>Réinitialisation du mot de passe</h2>
-        <p>Vous avez demandé à réinitialiser votre mot de passe.</p>
+        <h2>Réinitialisation du mot de passe Food&Diet</h2>
+        <p>Vous avez demandé à réinitialiser votre mot de passe pour vous connecter à Food&Diet.</p>
         <p>Ce lien est valable <strong>15 min</strong>.</p>
         <a href="${resetLink}" style="
           display: inline-block;
@@ -39,6 +39,6 @@ export class MailService {
         <p>Si vous n'avez pas fait cette demande, ignorez cet email.</p>
       `,
     });
-    if (error) throw new Error(error.message);
+    if (error) throw new InternalServerErrorException(error.message);
   }
 }

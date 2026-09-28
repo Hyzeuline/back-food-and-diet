@@ -53,14 +53,20 @@ export class DiaryFoodController {
   updateMeal(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateMealDto: UpdateMealDto,
+    @Req() req: RequestWithUser,
     @UploadedFiles() files?: Express.Multer.File[],
   ) {
-    return this.diaryFoodService.updateMeal(id, updateMealDto, files);
+    return this.diaryFoodService.updateMeal(
+      id,
+      req.user.id,
+      updateMealDto,
+      files,
+    );
   }
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.diaryFoodService.remove(id);
+  remove(@Param('id', ParseIntPipe) id: number, @Req() req: RequestWithUser) {
+    return this.diaryFoodService.remove(id, req.user.id);
   }
 }
