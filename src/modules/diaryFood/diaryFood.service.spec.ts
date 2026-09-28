@@ -1,5 +1,9 @@
 import { Test } from '@nestjs/testing';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { I18nService } from 'nestjs-i18n';
 import { PrismaService } from '../../prisma/prisma.service';
 import { DiaryFoodService } from './diaryFood.service';
@@ -154,10 +158,13 @@ describe('DiaryFoodService', () => {
   describe('updateMeal', () => {
     it('should update a meal successfully', async () => {
       const updatedMeal = { ...mockMeal, description: 'Salade' };
-      mockPrismaService.diaryFood.findUnique.mockResolvedValue(mockMeal);
+      mockPrismaService.diaryFood.findUnique.mockResolvedValue({
+        ...mockMeal,
+        iaAnalyse: null,
+      });
       mockPrismaService.diaryFood.update.mockResolvedValue(updatedMeal);
 
-      const result = await service.updateMeal(1, { description: 'Salade' });
+      const result = await service.updateMeal(1, 1, { description: 'Salade' });
 
       expect(result).toEqual(updatedMeal);
       expect(mockPrismaService.diaryFood.update).toHaveBeenCalledWith({
@@ -170,8 +177,33 @@ describe('DiaryFoodService', () => {
       mockPrismaService.diaryFood.findUnique.mockResolvedValue(null);
 
       await expect(
-        service.updateMeal(999, { description: 'Salade' }),
+        service.updateMeal(999, 1, { description: 'Salade' }),
       ).rejects.toThrow(NotFoundException);
+      expect(mockPrismaService.diaryFood.update).not.toHaveBeenCalled();
+    });
+
+    it('should throw NotFoundException if meal belongs to another user', async () => {
+      mockPrismaService.diaryFood.findUnique.mockResolvedValue({
+        ...mockMeal,
+        userId: 2, // appartient à l'utilisateur 2
+        iaAnalyse: null,
+      });
+
+      await expect(
+        service.updateMeal(1, 1, { description: 'Salade' }),
+      ).rejects.toThrow(NotFoundException);
+      expect(mockPrismaService.diaryFood.update).not.toHaveBeenCalled();
+    });
+
+    it('should throw ForbiddenException if meal is already analysed', async () => {
+      mockPrismaService.diaryFood.findUnique.mockResolvedValue({
+        ...mockMeal,
+        iaAnalyse: { score: 5, advices: [] }, // analyse existante
+      });
+
+      await expect(
+        service.updateMeal(1, 1, { description: 'Salade' }),
+      ).rejects.toThrow(ForbiddenException);
       expect(mockPrismaService.diaryFood.update).not.toHaveBeenCalled();
     });
 
@@ -180,14 +212,15 @@ describe('DiaryFoodService', () => {
         ...mockMeal,
         description: 'Steack',
         photos: [],
+        iaAnalyse: null,
       };
       mockPrismaService.diaryFood.findUnique.mockResolvedValue(
         mealWithDescription,
       );
 
-      await expect(service.updateMeal(1, { description: '' })).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(
+        service.updateMeal(1, 1, { description: '' }),
+      ).rejects.toThrow(BadRequestException);
 
       expect(mockPrismaService.diaryFood.update).not.toHaveBeenCalled();
     });
@@ -197,13 +230,14 @@ describe('DiaryFoodService', () => {
         ...mockMeal,
         description: 'Steack',
         photos: ['https://cloudinary.com/photo.jpg'],
+        iaAnalyse: null,
       };
       const updated = { ...mealWithBoth, description: '' };
 
       mockPrismaService.diaryFood.findUnique.mockResolvedValue(mealWithBoth);
       mockPrismaService.diaryFood.update.mockResolvedValue(updated);
 
-      const result = await service.updateMeal(1, { description: '' });
+      const result = await service.updateMeal(1, 1, { description: '' });
 
       expect(result).toEqual(updated);
       expect(mockPrismaService.diaryFood.update).toHaveBeenCalled();
@@ -215,7 +249,7 @@ describe('DiaryFoodService', () => {
       mockPrismaService.diaryFood.findUnique.mockResolvedValue(mockMeal);
       mockPrismaService.diaryFood.delete.mockResolvedValue(mockMeal);
 
-      await service.remove(1);
+      await service.remove(1, 1);
 
       expect(mockPrismaService.diaryFood.delete).toHaveBeenCalledWith({
         where: { id: 1 },
@@ -225,7 +259,17 @@ describe('DiaryFoodService', () => {
     it('should throw NotFoundException if meal does not exist', async () => {
       mockPrismaService.diaryFood.findUnique.mockResolvedValue(null);
 
-      await expect(service.remove(999)).rejects.toThrow(NotFoundException);
+      await expect(service.remove(999, 1)).rejects.toThrow(NotFoundException);
+      expect(mockPrismaService.diaryFood.delete).not.toHaveBeenCalled();
+    });
+
+    it('should throw NotFoundException if meal belongs to another user', async () => {
+      mockPrismaService.diaryFood.findUnique.mockResolvedValue({
+        ...mockMeal,
+        userId: 2, // appartient à l'utilisateur 2
+      });
+
+      await expect(service.remove(1, 1)).rejects.toThrow(NotFoundException);
       expect(mockPrismaService.diaryFood.delete).not.toHaveBeenCalled();
     });
   });

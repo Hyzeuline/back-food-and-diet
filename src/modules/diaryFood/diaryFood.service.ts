@@ -73,6 +73,7 @@ export class DiaryFoodService {
 
   async updateMeal(
     id: number,
+    userId: number,
     updateMealDto: UpdateMealDto,
     files?: Express.Multer.File[],
   ) {
@@ -81,7 +82,7 @@ export class DiaryFoodService {
       include: { iaAnalyse: true },
     });
 
-    if (!meal) {
+    if (!meal || meal.userId !== userId) {
       throw new NotFoundException(this.i18n.t('events.diaryFood.mealNotFound'));
     }
 
@@ -123,8 +124,10 @@ export class DiaryFoodService {
     });
   }
 
-  async remove(id: number) {
-    await this.findById(id);
+  async remove(id: number, userId: number) {
+    const meal = await this.prisma.diaryFood.findUnique({ where: { id } });
+    if (!meal || meal.userId !== userId)
+      throw new NotFoundException(this.i18n.t('events.diaryFood.mealNotFound'));
     return this.prisma.diaryFood.delete({ where: { id } });
   }
 }
