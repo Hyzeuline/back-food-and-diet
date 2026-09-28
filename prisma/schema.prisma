@@ -130,6 +130,8 @@ model DiaryFood {
   userId      Int
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   iaAnalyse   IaAnalyse?
+
+  @@index([userId, date])
 }
 
 model IaAnalyse {
