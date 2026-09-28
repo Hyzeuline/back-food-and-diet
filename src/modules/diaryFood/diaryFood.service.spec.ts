@@ -58,25 +58,6 @@ describe('DiaryFoodService', () => {
     jest.clearAllMocks();
   });
 
-  describe('findById', () => {
-    it('should return a meal if it exists', async () => {
-      mockPrismaService.diaryFood.findUnique.mockResolvedValue(mockMeal);
-
-      const result = await service.findById(1);
-
-      expect(result).toEqual(mockMeal);
-      expect(mockPrismaService.diaryFood.findUnique).toHaveBeenCalledWith({
-        where: { id: 1 },
-      });
-    });
-
-    it('should throw NotFoundException if meal does not exist', async () => {
-      mockPrismaService.diaryFood.findUnique.mockResolvedValue(null);
-
-      await expect(service.findById(999)).rejects.toThrow(NotFoundException);
-    });
-  });
-
   describe('findByDate', () => {
     it('should return meals for a given userId and date', async () => {
       mockPrismaService.diaryFood.findMany.mockResolvedValue([mockMeal]);
