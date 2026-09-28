@@ -278,4 +278,56 @@ describe('DiaryFood (e2e)', () => {
         .expect(404);
     });
   });
+
+  describe('Isolation entre utilisateurs', () => {
+    let otherToken: string;
+    let mealId: number;
+
+    beforeEach(async () => {
+      // Création d'un second utilisateur
+      await request(httpServer).post('/users/signup').send({
+        email: 'other@gmail.com',
+        username: 'other',
+        password: 'OtherPassword74.',
+        cguVersion: '1.0',
+        consentHealthData: true,
+      });
+
+      const res = await request(httpServer).post('/users/login').send({
+        email: 'other@gmail.com',
+        password: 'OtherPassword74.',
+      });
+      otherToken = res.body.token;
+
+      // Repas créé par l'utilisateur principal
+      const meal = await prisma.diaryFood.create({
+        data: {
+          date: new Date('2026-06-25'),
+          mealType: 'main_meal',
+          description: 'Repas de iseline',
+          userId,
+        },
+      });
+      mealId = meal.id;
+    });
+
+    afterEach(async () => {
+      await prisma.user.deleteMany({ where: { email: 'other@gmail.com' } });
+    });
+
+    it('should return 404 when another user tries to update the meal', () => {
+      return request(httpServer)
+        .patch(`/diary-food/${mealId}`)
+        .set('Authorization', `Bearer ${otherToken}`)
+        .send({ description: 'Tentative de modification' })
+        .expect(404);
+    });
+
+    it('should return 404 when another user tries to delete the meal', () => {
+      return request(httpServer)
+        .delete(`/diary-food/${mealId}`)
+        .set('Authorization', `Bearer ${otherToken}`)
+        .expect(404);
+    });
+  });
 });
