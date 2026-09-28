@@ -1,5 +1,12 @@
 import { Transform } from 'class-transformer';
-import { IsArray, IsDate, IsEnum, IsOptional, IsString } from 'class-validator';
+import {
+  IsArray,
+  IsDate,
+  IsEnum,
+  IsOptional,
+  IsString,
+  IsUrl,
+} from 'class-validator';
 import { MealType } from 'generated/prisma/client';
 import { i18nValidationMessage } from 'nestjs-i18n';
 
@@ -29,7 +36,7 @@ export class UpdateMealDto {
     }
   })
   @IsArray()
-  @IsString({ each: true })
+  @IsUrl({}, { each: true })
   @IsOptional()
   photos?: string[];
 }
