@@ -34,8 +34,8 @@ jobs:
       - name: Build
         run: pnpm build
 
-  unit-tests:
-    name: Unit Tests
+  unit-integration-tests:
+    name: Unit & Integration Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -61,6 +61,7 @@ jobs:
   e2e-tests:
     name: E2E Tests
     runs-on: ubuntu-latest
+
     services:
       postgres:
         image: postgres:16
