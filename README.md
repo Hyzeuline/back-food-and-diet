@@ -23,7 +23,7 @@ se trouve dans le dépôt [`front-food-and-diet`](../front-food-and-diet).
 | Emails | [Resend](https://resend.com/) |
 | Stockage images | [Cloudinary](https://cloudinary.com/) |
 | Analyse IA | [OpenRouter](https://openrouter.ai/) |
-| Tests | Jest (unitaires) + Supertest (e2e) |
+| Tests | Jest (unitaires + intégration) + Supertest (e2e) |
 | Conteneurisation | Docker + Docker Compose |
 
 ---
@@ -131,14 +131,11 @@ docker compose up --build
 ## 7. Tests
 
 ```bash
-pnpm test           # Tests unitaires
+pnpm test           # Tests unitaires & intégration
 pnpm test:watch     # Mode watch
 pnpm test:cov       # Couverture
 pnpm test:e2e       # Tests end-to-end (Supertest + PostgreSQL)
 ```
-
-La stratégie de tests est documentée dans
-[`front-food-and-diet/docs/strategie-de-tests.md`](../front-food-and-diet/docs/strategie-de-tests.md).
 
 ---
 
@@ -176,8 +173,6 @@ Toutes les routes protégées attendent un header `Authorization: Bearer <token>
 | --- | --- | --- |
 | POST | `/meal-analysis/:diaryFoodId` | Lancer l'analyse IA d'un repas |
 | GET | `/meal-analysis/:diaryFoodId` | Récupérer l'analyse d'un repas |
-
-> Une collection **Postman** documente l'ensemble des requêtes (voir dossier `docs/`).
 
 ---
 
@@ -219,7 +214,7 @@ pnpm prisma studio   # Explorer la base via l'interface Prisma
 ## 11. CI/CD
 
 Pipeline GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) :
-lint & build, tests unitaires, tests e2e (avec service PostgreSQL) à chaque push et
+lint & build, tests unitaires & intégration, tests e2e (avec service PostgreSQL) à chaque push et
 pull request sur `main`.
 
 ---
