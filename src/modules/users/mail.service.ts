@@ -27,8 +27,8 @@ export class MailService implements OnModuleInit {
       return;
     }
 
-    const appUrl = process.env.APP_URL ?? 'http://localhost:3000';
-    const resetLink = `${appUrl}/reset?token=${token}`;
+    const appUrl = process.env.APP_URL;
+    const resetLink = `${appUrl}/auth/reset-password?token=${token}`;
 
     const html = await render(
       React.createElement(ResetPasswordEmail, { resetLink, logoSrc: LOGO_URL }),
