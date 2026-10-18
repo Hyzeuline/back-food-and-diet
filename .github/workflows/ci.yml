@@ -104,4 +104,5 @@ jobs:
         run: pnpm prisma migrate deploy
 
       - name: Run E2E tests
+        timeout-minutes: 5
         run: pnpm test:e2e

@@ -1,9 +1,25 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import * as React from 'react';
+import {
+  Injectable,
+  InternalServerErrorException,
+  OnModuleInit,
+} from '@nestjs/common';
+import { render } from '@react-email/render';
 import { Resend } from 'resend';
+import { ResetPasswordEmail } from './reset-password.email';
+
+const LOGO_URL =
+  'https://res.cloudinary.com/dn0tyxukd/image/upload/v1791752857/logo_hhsxss.png';
 
 @Injectable()
-export class MailService {
-  private resend: Resend | null = null;
+export class MailService implements OnModuleInit {
+  private resend: Resend;
+
+  onModuleInit() {
+    if (process.env.RESEND_API_KEY) {
+      this.resend = new Resend(process.env.RESEND_API_KEY);
+    }
+  }
 
   async sendPasswordReset(email: string, token: string): Promise<void> {
     if (process.env.NODE_ENV !== 'production') {
@@ -11,33 +27,18 @@ export class MailService {
       return;
     }
 
-    if (!this.resend) {
-      this.resend = new Resend(process.env.RESEND_API_KEY);
-    }
+    const appUrl = process.env.APP_URL ?? 'http://localhost:3000';
+    const resetLink = `${appUrl}/reset?token=${token}`;
 
-    const resetLink = `food-and-diet://auth/reset-password?token=${token}`;
+    const html = await render(
+      React.createElement(ResetPasswordEmail, { resetLink, logoSrc: LOGO_URL }),
+    );
 
     const { error } = await this.resend.emails.send({
       from: 'no-reply@foodandiet.com',
       to: email,
       subject: 'Réinitialisation de votre mot de passe',
-      html: `
-        <h2>Réinitialisation du mot de passe Food&Diet</h2>
-        <p>Vous avez demandé à réinitialiser votre mot de passe pour vous connecter à Food&Diet.</p>
-        <p>Ce lien est valable <strong>15 min</strong>.</p>
-        <a href="${resetLink}" style="
-          display: inline-block;
-          padding: 12px 24px;
-          background-color: #dfca8c;
-          color: black;
-          text-decoration: none;
-          border-radius: 6px;
-          margin: 16px 0;
-        ">
-          Réinitialiser mon mot de passe
-        </a>
-        <p>Si vous n'avez pas fait cette demande, ignorez cet email.</p>
-      `,
+      html,
     });
     if (error) throw new InternalServerErrorException(error.message);
   }
