@@ -16,7 +16,9 @@ export class MailService implements OnModuleInit {
   private resend: Resend;
 
   onModuleInit() {
-    this.resend = new Resend(process.env.RESEND_API_KEY);
+    if (process.env.RESEND_API_KEY) {
+      this.resend = new Resend(process.env.RESEND_API_KEY);
+    }
   }
 
   async sendPasswordReset(email: string, token: string): Promise<void> {
