@@ -109,6 +109,7 @@ describe('DiaryFood + MealAnalysis (integration)', () => {
     expect(result).toEqual({
       score: 4,
       advices: ['Réduire les produits sucrés'],
+      maxScore: 7,
     });
     expect(mockFetch).not.toHaveBeenCalled();
   });
@@ -161,8 +162,16 @@ describe('DiaryFood + MealAnalysis (integration)', () => {
     const first = await mealAnalysisService.analyzeMeal(1, 1);
     const second = await mealAnalysisService.analyzeMeal(1, 1);
 
-    expect(first).toEqual({ score: 5, advices: ['Ajouter un fruit'] });
-    expect(second).toEqual({ score: 5, advices: ['Ajouter un fruit'] });
+    expect(first).toEqual({
+      score: 5,
+      advices: ['Ajouter un fruit'],
+      maxScore: 7,
+    });
+    expect(second).toEqual({
+      score: 5,
+      advices: ['Ajouter un fruit'],
+      maxScore: 7,
+    });
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 

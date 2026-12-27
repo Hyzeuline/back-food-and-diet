@@ -6,9 +6,16 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { MealType } from 'generated/prisma/client';
 import { I18nService } from 'nestjs-i18n';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { IaAnalyseResponseDto } from './dto/iaAnalyseResponse.dto';
+
+const BREAKFAST_MAX_SCORE = 6;
+const MAIN_MEAL_MAX_SCORE = 7;
+
+const getMaxScore = (mealType: MealType): number =>
+  mealType === 'breakfast' ? BREAKFAST_MAX_SCORE : MAIN_MEAL_MAX_SCORE;
 
 type MessageContent =
   | { type: 'text'; text: string }
@@ -88,6 +95,7 @@ Identifie chaque aliment du repas et classe-le dans une seule de ces catégories
 
 Un fruit va toujours dans "fruits", jamais dans "produits sucrés", même en dessert.
 Les sauces, excès de matières grasses de cuisson et fritures ne sont PAS classées dans ces catégories : elles sont évaluées séparément au critère 4.
+Les boissons ne sont PAS classées dans ces catégories : l'eau, le café et le thé sont ignorés, et l'alcool est évalué séparément au critère 7. La présence d'une boisson (y compris alcoolisée comme le vin ou la bière) ne doit JAMAIS t'empêcher d'identifier le reste du repas.
 
 Si tu n'arrives pas à identifier un ou plusieurs aliments, appelle immédiatement return_meal_score avec :
    - score: null
@@ -95,7 +103,7 @@ Si tu n'arrives pas à identifier un ou plusieurs aliments, appelle immédiateme
    - error_message: "Je n'ai pas réussi à faire mon analyse car je n'arrive pas à identifier les aliments dans le repas"
 Ne calcule aucun critère dans ce cas.
 
-**Étape 2 - Calcul du score (6 critères, 1 point chacun)**
+**Étape 2 - Calcul du score (7 critères, 1 point chacun)**
 
 Critère 1 - Les 3 catégories protéines / féculents / légumes sont-elles toutes présentes dans l'assiette ?
 - Oui → +1
@@ -124,12 +132,16 @@ Critère 6 - Duplication de protéines (2 aliments différents de la catégorie 
 - Non → +1
 - Oui → conseil : "Eviter la duplication de protéines dans un repas ({aliments identifiés})"
 
-Si le score est de 6/6, la seule recommandation à ajouter est : "Félicitations votre repas est équilibré !"
+Critère 7 - Présence d'alcool dans le repas (vin, bière, spiritueux, cocktail, etc.) ?
+- Non → +1
+- Oui → conseil : "L'abus d'alcool est dangereux pour la santé"
+
+Si le score est de 7/7, la seule recommandation à ajouter est : "Félicitations votre repas est équilibré !"
 
 **Étape 3 - Réponse**
 Appelle return_meal_score avec :
-   - score: entier entre 0 et 6
-   - advices: la liste des conseils générés (uniquement ceux correspondant à un critère non validé, ou le conseil de félicitations si 6/6)
+   - score: entier entre 0 et 7
+   - advices: la liste des conseils générés (uniquement ceux correspondant à un critère non validé, ou le conseil de félicitations si 7/7)
 N'appelle return_meal_score qu'une seule fois.
 `;
 
@@ -171,6 +183,7 @@ export class MealAnalysisService {
       const analysis: IaAnalyseResponseDto = {
         score: existingAnalyse.score,
         advices: existingAnalyse.advices,
+        maxScore: getMaxScore(meal.mealType),
       };
       return analysis;
     }
@@ -290,6 +303,7 @@ export class MealAnalysisService {
     const analysis: IaAnalyseResponseDto = {
       score: parsed.score,
       advices: parsed.advices,
+      maxScore: getMaxScore(meal.mealType),
     };
     return analysis;
   }
@@ -300,7 +314,7 @@ export class MealAnalysisService {
   ): Promise<IaAnalyseResponseDto> {
     const record = await this.prisma.iaAnalyse.findUnique({
       where: { diaryFoodId },
-      include: { diaryFood: { select: { userId: true } } },
+      include: { diaryFood: { select: { userId: true, mealType: true } } },
     });
 
     if (!record || record.diaryFood.userId !== userId) {
@@ -316,6 +330,7 @@ export class MealAnalysisService {
     const analysis: IaAnalyseResponseDto = {
       score: record.score,
       advices: record.advices,
+      maxScore: getMaxScore(record.diaryFood.mealType),
     };
     return analysis;
   }
