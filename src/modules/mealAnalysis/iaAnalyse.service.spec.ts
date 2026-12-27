@@ -93,7 +93,11 @@ describe('MealAnalysisService', () => {
 
       const result = await service.analyzeMeal(1, 1);
 
-      expect(result).toEqual({ score: 5, advices: ['Ajouter un fruit'] });
+      expect(result).toEqual({
+        score: 5,
+        advices: ['Ajouter un fruit'],
+        maxScore: 7,
+      });
       expect(mockFetch).not.toHaveBeenCalled();
     });
 
@@ -213,7 +217,11 @@ describe('MealAnalysisService', () => {
 
       const result = await service.analyzeMeal(1, 1);
 
-      expect(result).toEqual({ score: 5, advices: ['Ajouter un fruit'] });
+      expect(result).toEqual({
+        score: 5,
+        advices: ['Ajouter un fruit'],
+        maxScore: 7,
+      });
       expect(mockPrismaService.iaAnalyse.create).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
@@ -222,6 +230,27 @@ describe('MealAnalysisService', () => {
           }),
         }),
       );
+    });
+
+    it('should return maxScore 6 for a breakfast meal', async () => {
+      mockPrismaService.diaryFood.findUnique.mockResolvedValue({
+        ...mockMeal,
+        mealType: MealType.breakfast,
+      });
+      mockPrismaService.iaAnalyse.findUnique.mockResolvedValue({
+        score: 6,
+        advices: ['Félicitations votre repas est équilibré !'],
+        error_message: null,
+      });
+
+      const result = await service.analyzeMeal(1, 1);
+
+      expect(result).toEqual({
+        score: 6,
+        advices: ['Félicitations votre repas est équilibré !'],
+        maxScore: 6,
+      });
+      expect(mockFetch).not.toHaveBeenCalled();
     });
   });
 
@@ -265,7 +294,7 @@ describe('MealAnalysisService', () => {
         score: 4,
         advices: ['Réduire les produits sucrés'],
         error_message: null,
-        diaryFood: { userId: 1 },
+        diaryFood: { userId: 1, mealType: MealType.main_meal },
       });
 
       const result = await service.getAnalysis(1, 1);
@@ -273,6 +302,7 @@ describe('MealAnalysisService', () => {
       expect(result).toEqual({
         score: 4,
         advices: ['Réduire les produits sucrés'],
+        maxScore: 7,
       });
     });
   });

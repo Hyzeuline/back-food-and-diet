@@ -6,9 +6,16 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { MealType } from 'generated/prisma/client';
 import { I18nService } from 'nestjs-i18n';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { IaAnalyseResponseDto } from './dto/iaAnalyseResponse.dto';
+
+const BREAKFAST_MAX_SCORE = 6;
+const MAIN_MEAL_MAX_SCORE = 7;
+
+const getMaxScore = (mealType: MealType): number =>
+  mealType === 'breakfast' ? BREAKFAST_MAX_SCORE : MAIN_MEAL_MAX_SCORE;
 
 type MessageContent =
   | { type: 'text'; text: string }
@@ -176,6 +183,7 @@ export class MealAnalysisService {
       const analysis: IaAnalyseResponseDto = {
         score: existingAnalyse.score,
         advices: existingAnalyse.advices,
+        maxScore: getMaxScore(meal.mealType),
       };
       return analysis;
     }
@@ -295,6 +303,7 @@ export class MealAnalysisService {
     const analysis: IaAnalyseResponseDto = {
       score: parsed.score,
       advices: parsed.advices,
+      maxScore: getMaxScore(meal.mealType),
     };
     return analysis;
   }
@@ -305,7 +314,7 @@ export class MealAnalysisService {
   ): Promise<IaAnalyseResponseDto> {
     const record = await this.prisma.iaAnalyse.findUnique({
       where: { diaryFoodId },
-      include: { diaryFood: { select: { userId: true } } },
+      include: { diaryFood: { select: { userId: true, mealType: true } } },
     });
 
     if (!record || record.diaryFood.userId !== userId) {
@@ -321,6 +330,7 @@ export class MealAnalysisService {
     const analysis: IaAnalyseResponseDto = {
       score: record.score,
       advices: record.advices,
+      maxScore: getMaxScore(record.diaryFood.mealType),
     };
     return analysis;
   }
