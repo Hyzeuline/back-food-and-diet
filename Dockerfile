@@ -17,12 +17,13 @@ RUN pnpm build
 FROM node:22-alpine AS runner
 WORKDIR /app
 
+ENV NODE_ENV=production
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable && corepack prepare pnpm@10.6.2 --activate
 
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile --prod
 
 COPY --from=builder /app/dist      ./dist
 COPY --from=builder /app/generated ./generated
@@ -30,5 +31,6 @@ COPY --from=builder /app/src/i18n  ./src/i18n
 COPY --from=builder /app/prisma          ./prisma
 COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 
+USER node
 EXPOSE 3000
-CMD ["pnpm", "start:prod"]
+CMD ["node", "dist/main"]
