@@ -33,4 +33,4 @@ COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 
 USER node
 EXPOSE 3000
-CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node dist/src/main"]
+CMD ["node", "dist/src/main"]
