@@ -81,6 +81,9 @@ pnpm prisma generate
 
 # 4. Appliquer les migrations sur la base
 pnpm prisma migrate deploy
+
+# 5. Peupler la base avec les données initiales
+pnpm seed
 ```
 
 ---
@@ -207,6 +210,7 @@ Mesures conformes aux recommandations ANSSI mises en place dans l'API :
 
 ```bash
 pnpm prisma studio   # Explorer la base via l'interface Prisma
+pnpm seed            # Peupler la base avec les données initiales (src/prisma/seed.ts)
 ```
 
 ---
