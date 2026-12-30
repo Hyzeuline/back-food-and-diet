@@ -76,6 +76,7 @@ describe('buildMeal', () => {
     const [meal] = buildManyMeals({
       maindishes: [makeDish('Poulet rôti', [FoodCategory.protein])],
       garnitures: [makeDish('Oeufs brouillés', [FoodCategory.protein])],
+      starters: [makeDish('Carottes râpées', [FoodCategory.vegetable])],
     });
 
     expect(meal).toBeNull();
