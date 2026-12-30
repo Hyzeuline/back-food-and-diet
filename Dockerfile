@@ -13,7 +13,21 @@ COPY . .
 RUN pnpm prisma generate
 RUN pnpm build
 
-# ── Stage 2 : runtime ──────────────────────────────────────────────────────────
+# ── Stage 2 : migrator ─────────────────────────────────────────────────────────
+FROM node:22-alpine AS migrator
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+COPY --from=builder /app/node_modules     ./node_modules
+COPY --from=builder /app/prisma           ./prisma
+COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
+COPY --from=builder /app/package.json     ./package.json
+
+USER node
+CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
+
+# ── Stage 3 : runtime ──────────────────────────────────────────────────────────
 FROM node:22-alpine AS runner
 WORKDIR /app
 
@@ -28,8 +42,6 @@ RUN pnpm install --frozen-lockfile --prod
 COPY --from=builder /app/dist      ./dist
 COPY --from=builder /app/generated ./generated
 COPY --from=builder /app/src/i18n  ./src/i18n
-COPY --from=builder /app/prisma          ./prisma
-COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 
 USER node
 EXPOSE 3000
